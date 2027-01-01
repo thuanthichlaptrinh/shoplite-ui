@@ -1,6 +1,6 @@
 import { ApiError } from '@repo/api';
 import { MOCK_CATEGORIES } from '@repo/mocks';
-import { slugify } from '@repo/shared';
+import { respondData, slugify } from '@repo/shared';
 import type { TypeCategoryApi } from '@/api/api-category';
 import type { TypeCategory, TypeCategoryNode, TypeCategoryPayload } from '@/types/type-category';
 
@@ -86,14 +86,14 @@ export const mockCategoryApi: TypeCategoryApi = {
   },
 
   async tree() {
-    return { data: branchesOf(null) };
+    return respondData(branchesOf(null));
   },
 
   async create(payload) {
     assertValid(payload);
     const category = { ...payload, id: nextId++, lock_version: 0, created_at: now(), updated_at: now() };
     categories = [...categories, category];
-    return { data: category };
+    return respondData(category);
   },
 
   async update(id, { lock_version, ...payload }) {
@@ -101,7 +101,7 @@ export const mockCategoryApi: TypeCategoryApi = {
     assertValid(payload, id);
     const next = { ...category, ...payload, lock_version: lock_version + 1, updated_at: now() };
     categories = categories.map((item) => (item.id === id ? next : item));
-    return { data: next };
+    return respondData(next);
   },
 
   async remove(id, lockVersion) {

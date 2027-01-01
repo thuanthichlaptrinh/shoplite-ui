@@ -1,3 +1,4 @@
+import { respondData, type TypeDataResponse } from '@repo/shared';
 import { ApiError, type AuthApi, type AuthTokens } from '@repo/api';
 import dayjs from 'dayjs';
 import type { TypeRoleApi } from '@/api/api-role';
@@ -219,7 +220,7 @@ const newPassword = () => crypto.randomUUID().replaceAll('-', '').slice(0, 16);
 
 // --- APIs -------------------------------------------------------------------
 
-function tokensFor(stored: StoredUser): { data: AuthTokens } {
+function tokensFor(stored: StoredUser): TypeDataResponse<AuthTokens> {
   sessionStorage.setItem(SESSION_KEY, String(stored.id));
   const { id, email, full_name, must_change_password, roles: held } = toUser(stored);
   return {
@@ -254,7 +255,7 @@ export const mockAuthApi: AuthApi = {
   },
   async me() {
     const stored = currentUser();
-    return { data: { ...tokensFor(stored).data.user, permissions: [...permissionsOf(stored)] } };
+    return respondData({ ...tokensFor(stored).data.user, permissions: [...permissionsOf(stored)] });
   },
   async changePassword(_token, { current_password, new_password }) {
     const stored = currentUser();
@@ -313,7 +314,7 @@ export const mockUserApi: TypeUserApi = {
       changes: [{ action: 'user.created', actor_name: actor.full_name, reason: null, created_at: now() }],
     });
     users = [created, ...users];
-    return { data: { ...toUser(created), temporary_password: password } };
+    return respondData({ ...toUser(created), temporary_password: password });
   },
   async update(id, { email, full_name, lock_version }) {
     const actor = requireActor('user.manage');
@@ -325,7 +326,7 @@ export const mockUserApi: TypeUserApi = {
       throw invalid('email', 'unique');
     }
     const profile = { email: email.trim().toLowerCase(), full_name: full_name.trim() };
-    return { data: saveUser(target, profile, actor, 'user.updated') };
+    return respondData(saveUser(target, profile, actor, 'user.updated'));
   },
   async remove(id, lockVersion) {
     const target = requireTarget(requireActor('user.manage'), id);
@@ -336,11 +337,11 @@ export const mockUserApi: TypeUserApi = {
   },
   async lock(id, reason) {
     const actor = requireActor('user.manage');
-    return { data: saveUser(requireTarget(actor, id), { status: 'LOCKED' }, actor, 'user.locked', reason) };
+    return respondData(saveUser(requireTarget(actor, id), { status: 'LOCKED' }, actor, 'user.locked', reason));
   },
   async unlock(id) {
     const actor = requireActor('user.manage');
-    return { data: saveUser(requireTarget(actor, id), { status: 'ACTIVE' }, actor, 'user.unlocked') };
+    return respondData(saveUser(requireTarget(actor, id), { status: 'ACTIVE' }, actor, 'user.unlocked'));
   },
   async setRoles(id, { role_ids, lock_version }) {
     const actor = requireActor('user.assign_role');
@@ -350,7 +351,7 @@ export const mockUserApi: TypeUserApi = {
       throw stale();
     }
     const earned = target.role_ids.filter((roleId) => roleId === BUYER || roleId === SELLER);
-    return { data: saveUser(target, { role_ids: [...earned, ...role_ids] }, actor, 'user.roles_changed') };
+    return respondData(saveUser(target, { role_ids: [...earned, ...role_ids] }, actor, 'user.roles_changed'));
   },
   async resetPassword(id) {
     const actor = requireActor('user.manage');
@@ -360,7 +361,7 @@ export const mockUserApi: TypeUserApi = {
     }
     const password = newPassword();
     saveUser(target, { password, must_change_password: true }, actor, 'user.password_reset');
-    return { data: { temporary_password: password } };
+    return respondData({ temporary_password: password });
   },
   async revokeSessions(id) {
     const actor = requireActor('user.manage');
@@ -420,15 +421,15 @@ function assertGrantable(actor: StoredUser, permissions: TypePermission[]): void
 export const mockRoleApi: TypeRoleApi = {
   async list() {
     requireActor('role.view');
-    return { data: sortRoles(roles).map(toRole) };
+    return respondData(sortRoles(roles).map(toRole));
   },
   async assignable() {
     const actor = requireActor('user.assign_role');
-    return { data: sortRoles(roles.filter((item) => isStaffRole(item) && covers(actor, item))).map(toRole) };
+    return respondData(sortRoles(roles.filter((item) => isStaffRole(item) && covers(actor, item))).map(toRole));
   },
   async detail(id) {
     requireActor('role.view');
-    return { data: toRole(findRole(id)) };
+    return respondData(toRole(findRole(id)));
   },
   async create(payload) {
     const actor = requireActor('role.manage');
@@ -441,7 +442,7 @@ export const mockRoleApi: TypeRoleApi = {
     }
     const created = { ...payload, id: nextId++, is_system: false, lock_version: 0, updated_at: now() };
     roles = [...roles, created];
-    return { data: toRole(created) };
+    return respondData(toRole(created));
   },
   async update(id, { lock_version, ...payload }) {
     const actor = requireActor('role.manage');
@@ -458,7 +459,7 @@ export const mockRoleApi: TypeRoleApi = {
     }
     const next = { ...found, ...payload, lock_version: lock_version + 1, updated_at: now() };
     roles = roles.map((item) => (item.id === id ? next : item));
-    return { data: toRole(next) };
+    return respondData(toRole(next));
   },
   async remove(id, lockVersion) {
     requireActor('role.manage');
@@ -470,6 +471,6 @@ export const mockRoleApi: TypeRoleApi = {
   },
   async permissions() {
     requireActor('role.view');
-    return { data: GROUPS };
+    return respondData(GROUPS);
   },
 };

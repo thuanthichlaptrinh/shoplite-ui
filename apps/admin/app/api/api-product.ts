@@ -1,4 +1,4 @@
-import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+import { respondData, type TypeDataResponse, type TypePaginatedResponse } from '@repo/shared';
 import { httpApi } from '@/api/http-api';
 import { API_ENDPOINT } from '@/config/api-endpoint';
 import { mockProductApi, setProductHidden, summarizeProducts } from '@/mocks/marketplace';
@@ -45,10 +45,10 @@ export const HAS_MARKETPLACE = !env.VITE_USE_API;
 
 /** GET /admin/products/summary */
 export async function apiGetProductSummary(): Promise<TypeDataResponse<TypeProductSummary>> {
-  return { data: summarizeProducts() };
+  return respondData(summarizeProducts());
 }
 
 /** POST /admin/products/{id}/hide and /unhide */
 export async function apiSetProductHidden(id: number, isHidden: boolean): Promise<TypeDataResponse<TypeProduct>> {
-  return { data: setProductHidden(id, isHidden) };
+  return respondData(setProductHidden(id, isHidden));
 }

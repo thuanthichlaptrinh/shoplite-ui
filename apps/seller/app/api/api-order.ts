@@ -1,4 +1,4 @@
-import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+import { respondData, type TypeDataResponse, type TypePaginatedResponse } from '@repo/shared';
 import { changeOrder, countOrders, findOrder, listOrders } from '@/mocks/orders';
 import type { TypeOrder, TypeOrderAction, TypeOrderListParams, TypeOrderStatus } from '@/types/type-order';
 
@@ -9,12 +9,12 @@ export async function apiGetOrderList(params: TypeOrderListParams): Promise<Type
 
 /** GET /seller/orders/summary */
 export async function apiGetOrderSummary(): Promise<TypeDataResponse<Record<TypeOrderStatus, number>>> {
-  return { data: countOrders() };
+  return respondData(countOrders());
 }
 
 /** GET /seller/orders/{id} */
 export async function apiGetOrderDetail(id: number): Promise<TypeDataResponse<TypeOrder>> {
-  return { data: findOrder(id) };
+  return respondData(findOrder(id));
 }
 
 /** POST /seller/orders/{id}/confirm, /ship and /cancel */
@@ -23,5 +23,5 @@ export async function apiChangeOrder(
   action: TypeOrderAction,
   reason: string | null = null,
 ): Promise<TypeDataResponse<TypeOrder>> {
-  return { data: changeOrder(id, action, reason) };
+  return respondData(changeOrder(id, action, reason));
 }

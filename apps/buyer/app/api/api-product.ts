@@ -1,4 +1,4 @@
-import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+import { respondData, type TypeDataResponse, type TypePaginatedResponse } from '@repo/shared';
 import { findCategoryImage } from '@/api/category-image';
 import { httpApi } from '@/api/http-api';
 import { API_ENDPOINT } from '@/config/api-endpoint';
@@ -16,7 +16,7 @@ const withImage = (category: TypeCategory): TypeCategory => ({
 const realCatalogApi = {
   categories: async (): Promise<TypeDataResponse<TypeCategory[]>> => {
     const { data } = await httpApi.get<TypeDataResponse<TypeCategory[]>>(API_ENDPOINT.categories);
-    return { data: data.map(withImage) };
+    return respondData(data.map(withImage));
   },
   products: (params: TypeProductListParams) =>
     httpApi.get<TypePaginatedResponse<TypeProductSummary>>(API_ENDPOINT.products, { params }),
@@ -40,5 +40,5 @@ export async function apiGetProductDetail(id: number): Promise<TypeDataResponse<
  * data left behind must not be mixed with real products.
  */
 export async function apiGetProductsByIds(ids: number[]): Promise<TypeDataResponse<TypeProductDetail[]>> {
-  return USE_API ? { data: [] } : mockCatalogApi.byIds(ids);
+  return USE_API ? respondData([]) : mockCatalogApi.byIds(ids);
 }

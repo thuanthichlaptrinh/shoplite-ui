@@ -20,3 +20,4 @@ export { percentChange } from './utils/percent-change';
 export { readOneOf, readPositive, updateSearch } from './utils/search-params';
 export { loginPath, readReturnPath } from './utils/return-path';
 export { cn } from './utils/cn';
+export { respondData } from './utils/respond-data';

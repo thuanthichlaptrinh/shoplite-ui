@@ -1,3 +1,4 @@
+import { respondData, type TypeDataResponse } from '@repo/shared';
 import { ApiError, type AuthApi, type AuthTokens, type RegisterPayload } from '@repo/api';
 
 // Stands in for /auth of shoplite-api. Accounts last until the page is reloaded; who is signed in lasts as long as
@@ -11,7 +12,7 @@ const accounts = new Map<string, StoredUser & { password: string }>();
 const fail = (status: number, code: string, field?: string, rule?: string) =>
   new ApiError(status, code, field && rule ? [{ field, rule, message_key: `validation.${rule}`, params: {} }] : []);
 
-function tokensFor({ id, email, full_name }: StoredUser): { data: AuthTokens } {
+function tokensFor({ id, email, full_name }: StoredUser): TypeDataResponse<AuthTokens> {
   sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id, email, full_name }));
   return {
     data: {
@@ -58,7 +59,7 @@ export const mockAuthApi: AuthApi = {
     sessionStorage.removeItem(SESSION_KEY);
   },
   async me() {
-    return { data: { ...tokensFor(currentUser()).data.user, permissions: [] } };
+    return respondData({ ...tokensFor(currentUser()).data.user, permissions: [] });
   },
   async changePassword() {
     return tokensFor(currentUser());

@@ -1,4 +1,4 @@
-import type { TypeDataResponse } from '@repo/shared';
+import { respondData, type TypeDataResponse } from '@repo/shared';
 import { db } from '@/mocks/db';
 import { notFound, staleVersion } from '@/mocks/fail';
 import type { TypeShop, TypeShopPayload } from '@/types/type-shop';
@@ -8,13 +8,13 @@ import type { TypeShop, TypeShopPayload } from '@/types/type-shop';
 
 /** GET /seller/shop. `null` when the user has not opened one. */
 export async function apiGetShop(): Promise<TypeDataResponse<TypeShop | null>> {
-  return { data: db.shop };
+  return respondData(db.shop);
 }
 
 /** POST /seller/shop */
 export async function apiOpenShop(payload: TypeShopPayload): Promise<TypeDataResponse<TypeShop>> {
   db.shop = { ...payload, id: db.nextId++, status: 'ACTIVE', lock_version: 0, created_at: new Date().toISOString() };
-  return { data: db.shop };
+  return respondData(db.shop);
 }
 
 /** PUT /seller/shop */
@@ -28,5 +28,5 @@ export async function apiUpdateShop(
     throw staleVersion();
   }
   db.shop = { ...db.shop, ...payload, lock_version: payload.lock_version + 1 };
-  return { data: db.shop };
+  return respondData(db.shop);
 }

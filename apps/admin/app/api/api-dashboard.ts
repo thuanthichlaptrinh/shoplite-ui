@@ -1,4 +1,4 @@
-import type { TypeDataResponse } from '@repo/shared';
+import { respondData, type TypeDataResponse } from '@repo/shared';
 import { buildDashboard } from '@/mocks/marketplace';
 import type { TypeDashboard } from '@/types/type-dashboard';
 
@@ -6,5 +6,5 @@ import type { TypeDashboard } from '@/types/type-dashboard';
 
 /** GET /admin/dashboard?days= */
 export async function apiGetDashboard(days: number): Promise<TypeDataResponse<TypeDashboard>> {
-  return { data: buildDashboard(days) };
+  return respondData(buildDashboard(days));
 }

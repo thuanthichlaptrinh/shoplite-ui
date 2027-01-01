@@ -1,6 +1,6 @@
 import { ApiError } from '@repo/api';
 import { mockImages } from '@repo/mocks';
-import { slugify } from '@repo/shared';
+import { respondData, slugify } from '@repo/shared';
 import dayjs from 'dayjs';
 import type { TypeDashboard, TypePeriodTotals } from '@/types/type-dashboard';
 import type { TypeProductApi } from '@/api/api-product';
@@ -243,7 +243,7 @@ export const mockProductApi: TypeProductApi = {
   },
 
   async detail(id) {
-    return { data: toDetail(findProduct(id)) };
+    return respondData(toDetail(findProduct(id)));
   },
 
   async create(payload) {
@@ -260,7 +260,7 @@ export const mockProductApi: TypeProductApi = {
       is_hidden: false,
     };
     products = [product, ...products];
-    return { data: toDetail(product) };
+    return respondData(toDetail(product));
   },
 
   async update(id, { lock_version, ...payload }) {
@@ -268,7 +268,7 @@ export const mockProductApi: TypeProductApi = {
     assertProduct(payload, id);
     const next = { ...product, ...payload, lock_version: lock_version + 1, updated_at: new Date().toISOString() };
     products = products.map((item) => (item.id === id ? next : item));
-    return { data: toDetail(next) };
+    return respondData(toDetail(next));
   },
 
   async remove(id, lockVersion) {

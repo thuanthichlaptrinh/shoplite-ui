@@ -1,5 +1,5 @@
 import { ApiError } from '@repo/api';
-import type { TypeDataResponse } from '@repo/shared';
+import { respondData, type TypeDataResponse } from '@repo/shared';
 import type { TypeCatalogApi } from '@/api/api-product';
 import { listCategories, MOCK_PRODUCTS } from '@/mocks/products';
 import { queryProducts } from '@/mocks/query-products';
@@ -12,7 +12,7 @@ type MockCatalogApi = TypeCatalogApi & {
 
 export const mockCatalogApi: MockCatalogApi = {
   async categories() {
-    return { data: listCategories() };
+    return respondData(listCategories());
   },
   async products(params) {
     return queryProducts(MOCK_PRODUCTS, params);
@@ -22,9 +22,9 @@ export const mockCatalogApi: MockCatalogApi = {
     if (!product) {
       throw new ApiError(404, 'NOT_FOUND');
     }
-    return { data: product };
+    return respondData(product);
   },
   async byIds(ids) {
-    return { data: MOCK_PRODUCTS.filter((product) => ids.includes(product.id)) };
+    return respondData(MOCK_PRODUCTS.filter((product) => ids.includes(product.id)));
   },
 };

@@ -1,4 +1,4 @@
-import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+import { respondData, type TypeDataResponse, type TypePaginatedResponse } from '@repo/shared';
 import { listShopNames, listShops, setShopStatus, summarizeShops } from '@/mocks/marketplace';
 import type { TypeShop, TypeShopListParams, TypeShopStatus, TypeShopSummary } from '@/types/type-shop';
 
@@ -11,15 +11,15 @@ export async function apiGetShopList(params: TypeShopListParams): Promise<TypePa
 
 /** GET /admin/shops/summary */
 export async function apiGetShopSummary(): Promise<TypeDataResponse<TypeShopSummary>> {
-  return { data: summarizeShops() };
+  return respondData(summarizeShops());
 }
 
 /** POST /admin/shops/{id}/suspend and /activate */
 export async function apiSetShopStatus(id: number, status: TypeShopStatus): Promise<TypeDataResponse<TypeShop>> {
-  return { data: setShopStatus(id, status) };
+  return respondData(setShopStatus(id, status));
 }
 
 /** Choices of the shop filter on the product list. */
 export async function apiGetShopNames(): Promise<TypeDataResponse<Pick<TypeShop, 'id' | 'name'>[]>> {
-  return { data: listShopNames() };
+  return respondData(listShopNames());
 }
