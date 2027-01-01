@@ -1,0 +1,20 @@
+@layer theme, base, antd, components, utilities;
+@import 'tailwindcss';
+@import '../../../packages/ui/src/styles/fonts.css';
+@source '../../../packages/ui/src';
+
+:root {
+  --app-brand: #ee4f1f;
+  --app-primary: #ee4f1f;
+  --app-primary-dark: #d83f12;
+  --app-primary-soft: #fff1ec;
+  --app-on-primary: #ffffff;
+  --app-accent: #ffb400;
+  --app-success: #00a68c;
+  --app-bg-body: #f5f5f5;
+  --app-bg-card: #ffffff;
+  --app-bg-subtle: #fafafa;
+  --app-border: #e8e8e8;
+  --app-text-strong: #222222;
+  --app-text-muted: #757575;
+}
