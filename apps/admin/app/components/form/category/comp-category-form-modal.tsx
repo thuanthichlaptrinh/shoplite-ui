@@ -7,7 +7,7 @@ import { MAX_PER_PAGE } from '@/config/query-setting';
 import { useCategoryList } from '@/lib/hooks/category/use-category-list';
 import { useMutationCategory } from '@/lib/hooks/category/use-mutation-category';
 import { translate, translateError } from '@/locales/translate';
-import type { TypeCategory, TypeCategoryPayload } from '@/types/type-category';
+import type { TypeCategory, TypeCategorySaveRequest } from '@/types/type-category';
 
 type Props = {
   /** null creates a new category. */
@@ -17,7 +17,7 @@ type Props = {
 
 /** Mount it only while open: the form takes its initial values from `editing` once. */
 export function CompCategoryFormModal({ editing, onClose }: Props) {
-  const [form] = Form.useForm<TypeCategoryPayload>();
+  const [form] = Form.useForm<TypeCategorySaveRequest>();
   const [parentKeyword, setParentKeyword] = useState('');
   const { mutationCreate, mutationUpdate } = useMutationCategory(form);
   useRevalidateOnLocale(form);
@@ -34,7 +34,7 @@ export function CompCategoryFormModal({ editing, onClose }: Props) {
     }
   };
 
-  const handleFinish = (values: TypeCategoryPayload) => {
+  const handleFinish = (values: TypeCategorySaveRequest) => {
     const payload = { ...values, parent_id: values.parent_id ?? null };
     if (editing) {
       mutationUpdate.mutate(

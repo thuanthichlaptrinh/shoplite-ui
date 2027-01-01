@@ -6,6 +6,6 @@ import type { TypeProductListParams } from '@/types/type-product';
 export const useProductList = (params: TypeProductListParams) =>
   useQuery({
     queryKey: [QUERY_KEY.getProductList, params],
-    queryFn: () => apiGetProductList(params),
+    queryFn: ({ signal }) => apiGetProductList(params, signal),
     placeholderData: keepPreviousData,
   });

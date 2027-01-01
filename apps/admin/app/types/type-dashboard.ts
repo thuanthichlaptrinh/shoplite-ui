@@ -1,3 +1,4 @@
+import type { TypeDataResponse } from '@repo/shared';
 import type { TypeShopStatus } from './type-shop';
 
 export type TypePeriodTotals = {
@@ -39,3 +40,5 @@ export type TypeDashboard = {
   /** Best revenue first. */
   shops: TypeShopPerformance[];
 };
+
+export type TypeDashboardResponse = TypeDataResponse<TypeDashboard>;

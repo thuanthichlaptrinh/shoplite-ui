@@ -10,7 +10,6 @@
   "dependencies": {
     "@react-router/node": "8.5.5",
     "@repo/api": "workspace:*",
-    "@repo/mocks": "workspace:*",
     "@repo/shared": "workspace:*",
     "@repo/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.6",

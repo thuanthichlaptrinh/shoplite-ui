@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiCreateProduct, apiDeleteProduct, apiSetProductPublished, apiUpdateProduct } from '@/api/api-product';
 import { QUERY_KEY } from '@/config/query-setting';
-import type { TypeProduct, TypeProductPayload } from '@/types/type-product';
+import type { TypeProduct, TypeProductSaveRequest } from '@/types/type-product';
 
 /** Everything that shows product data. Also refreshed after an error, which often means it is out of date. */
 const PRODUCT_KEYS = [
@@ -18,7 +18,7 @@ export function useMutationProduct() {
   const onSettled = () => Promise.all(PRODUCT_KEYS.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
 
   const mutationSave = useMutation({
-    mutationFn: ({ editing, payload }: { editing: TypeProduct | null; payload: TypeProductPayload }) =>
+    mutationFn: ({ editing, payload }: { editing: TypeProduct | null; payload: TypeProductSaveRequest }) =>
       editing
         ? apiUpdateProduct(editing.id, { ...payload, lock_version: editing.lock_version })
         : apiCreateProduct(payload),

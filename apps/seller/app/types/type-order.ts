@@ -1,3 +1,5 @@
+import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+
 export const ORDER_STATUSES = [
   'PENDING_PAYMENT',
   'PENDING_CONFIRMATION',
@@ -59,3 +61,7 @@ export type TypeOrderListParams = {
   from?: string;
   to?: string;
 };
+
+export type TypeOrderListResponse = TypePaginatedResponse<TypeOrder>;
+export type TypeOrderDetailResponse = TypeDataResponse<TypeOrder>;
+export type TypeOrderSummaryResponse = TypeDataResponse<Record<TypeOrderStatus, number>>;

@@ -1,5 +1,5 @@
 import { translate } from '@/locales/translate';
-import type { TypeProduct, TypeProductPayload } from '@/types/type-product';
+import type { TypeProduct, TypeProductSaveRequest } from '@/types/type-product';
 
 export type TypeVariantValues = {
   id?: number;
@@ -53,7 +53,7 @@ export function toFormValues(product: TypeProduct | null): TypeProductValues {
 }
 
 /** Call it with validated values. A product without options is sent as one default variant (PRD-12). */
-export function toPayload(values: TypeProductValues): TypeProductPayload {
+export function toPayload(values: TypeProductValues): TypeProductSaveRequest {
   const variants = values.has_options ? values.variants : values.variants.slice(0, 1);
   return {
     name: values.name.trim(),

@@ -13,9 +13,9 @@ import { useCan } from '@/lib/auth/use-session';
 import { useMutationRole } from '@/lib/hooks/role/use-mutation-role';
 import { toRoleCode } from '@/lib/role-code';
 import { translate, translateError } from '@/locales/translate';
-import type { TypePermissionGroup, TypeRole, TypeRolePayload } from '@/types/type-role';
+import type { TypePermissionGroup, TypeRole, TypeRoleSaveRequest } from '@/types/type-role';
 
-type RoleValues = TypeRolePayload & { code: string };
+type RoleValues = TypeRoleSaveRequest & { code: string };
 
 type Props = {
   /** null creates a new role. */

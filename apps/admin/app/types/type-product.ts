@@ -1,3 +1,5 @@
+import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+
 export const PRODUCT_TABS = ['all', 'visible', 'hidden'] as const;
 export type TypeProductTab = (typeof PRODUCT_TABS)[number];
 
@@ -13,7 +15,7 @@ export type TypeProduct = {
   created_at: string;
   updated_at: string;
 
-  // From phase 3 and 4 on. Only the sample data has them.
+  // From phase 3 and 4 on.
   image_url?: string | null;
   shop_id?: number;
   shop_name?: string;
@@ -23,7 +25,7 @@ export type TypeProduct = {
 
 export type TypeProductDetail = TypeProduct & { description: string | null };
 
-export type TypeProductPayload = Pick<
+export type TypeProductSaveRequest = Pick<
   TypeProductDetail,
   'category_id' | 'name' | 'slug' | 'description' | 'price' | 'stock'
 >;
@@ -40,3 +42,11 @@ export type TypeProductListParams = {
 };
 
 export type TypeProductSummary = Record<TypeProductTab, number> & { sold_out: number };
+
+/** `lock_version` is the one the form was opened with. */
+export type TypeProductUpdateRequest = TypeProductSaveRequest & { lock_version: number };
+
+export type TypeProductListResponse = TypePaginatedResponse<TypeProduct>;
+export type TypeProductDetailResponse = TypeDataResponse<TypeProductDetail>;
+export type TypeProductHideResponse = TypeDataResponse<TypeProduct>;
+export type TypeProductSummaryResponse = TypeDataResponse<TypeProductSummary>;

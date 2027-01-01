@@ -1,25 +1,32 @@
-import { respondData, type TypeDataResponse, type TypePaginatedResponse } from '@repo/shared';
+import { respondData } from '@repo/shared';
 import { listShopNames, listShops, setShopStatus, summarizeShops } from '@/mocks/marketplace';
-import type { TypeShop, TypeShopListParams, TypeShopStatus, TypeShopSummary } from '@/types/type-shop';
+import type {
+  TypeShopListParams,
+  TypeShopListResponse,
+  TypeShopNamesResponse,
+  TypeShopStatus,
+  TypeShopStatusResponse,
+  TypeShopSummaryResponse,
+} from '@/types/type-shop';
 
-// Not in shoplite-api yet, so VITE_USE_API has no effect here. Connecting it means replacing the body of each function.
+// Sample data: shoplite-api does not have this yet. Connecting it means replacing the body with a call to httpApi.
 
 /** GET /admin/shops */
-export async function apiGetShopList(params: TypeShopListParams): Promise<TypePaginatedResponse<TypeShop>> {
+export async function apiGetShopList(params: TypeShopListParams): Promise<TypeShopListResponse> {
   return listShops(params);
 }
 
 /** GET /admin/shops/summary */
-export async function apiGetShopSummary(): Promise<TypeDataResponse<TypeShopSummary>> {
+export async function apiGetShopSummary(): Promise<TypeShopSummaryResponse> {
   return respondData(summarizeShops());
 }
 
 /** POST /admin/shops/{id}/suspend and /activate */
-export async function apiSetShopStatus(id: number, status: TypeShopStatus): Promise<TypeDataResponse<TypeShop>> {
+export async function apiSetShopStatus(id: number, status: TypeShopStatus): Promise<TypeShopStatusResponse> {
   return respondData(setShopStatus(id, status));
 }
 
 /** Choices of the shop filter on the product list. */
-export async function apiGetShopNames(): Promise<TypeDataResponse<Pick<TypeShop, 'id' | 'name'>[]>> {
+export async function apiGetShopNames(): Promise<TypeShopNamesResponse> {
   return respondData(listShopNames());
 }

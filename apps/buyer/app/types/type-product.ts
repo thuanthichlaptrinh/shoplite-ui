@@ -1,3 +1,5 @@
+import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+
 export type TypeCategory = {
   id: number;
   name: string;
@@ -66,3 +68,7 @@ export type TypeProductListParams = {
   max_price?: number;
   min_rating?: number;
 };
+
+export type TypeCategoryListResponse = TypeDataResponse<TypeCategory[]>;
+export type TypeProductListResponse = TypePaginatedResponse<TypeProductSummary>;
+export type TypeProductDetailResponse = TypeDataResponse<TypeProductDetail>;

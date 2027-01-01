@@ -6,7 +6,7 @@ import type { TypeCategoryListParams } from '@/types/type-category';
 export function useCategoryList(params: TypeCategoryListParams) {
   return useQuery({
     queryKey: [QUERY_KEY.getCategoryList, params],
-    queryFn: () => apiGetCategoryList(params),
+    queryFn: ({ signal }) => apiGetCategoryList(params, signal),
     placeholderData: keepPreviousData,
   });
 }

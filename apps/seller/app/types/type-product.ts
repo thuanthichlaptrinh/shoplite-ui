@@ -1,3 +1,5 @@
+import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+
 export type TypeCategory = { id: number; name: string };
 
 export type TypeVariant = {
@@ -28,7 +30,7 @@ export type TypeProduct = {
   updated_at: string;
 };
 
-export type TypeProductPayload = Pick<
+export type TypeProductSaveRequest = Pick<
   TypeProduct,
   'name' | 'category_id' | 'description' | 'images' | 'option_name'
 > & {
@@ -58,3 +60,13 @@ export type TypeProductListParams = {
   keyword?: string;
   category_id?: number;
 };
+
+/** `lock_version` is the one the form was opened with. */
+export type TypeProductUpdateRequest = TypeProductSaveRequest & { lock_version: number };
+
+export type TypeCategoryListResponse = TypeDataResponse<TypeCategory[]>;
+export type TypeProductListResponse = TypePaginatedResponse<TypeProduct>;
+export type TypeProductDetailResponse = TypeDataResponse<TypeProduct>;
+export type TypeProductSummaryResponse = TypeDataResponse<Record<TypeProductTab, number>>;
+export type TypeStockOverviewResponse = TypeDataResponse<TypeStockOverview>;
+export type TypeUploadResponse = TypeDataResponse<{ url: string }>;

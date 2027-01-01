@@ -1,3 +1,4 @@
+import type { TypeDataResponse } from '@repo/shared';
 import type { TypeOrderStatus } from './type-order';
 
 /** Totals of one period. Revenue, orders and items leave out cancelled and unpaid orders. */
@@ -39,3 +40,5 @@ export type TypeDashboard = {
     stock: number;
   }[];
 };
+
+export type TypeDashboardResponse = TypeDataResponse<TypeDashboard>;

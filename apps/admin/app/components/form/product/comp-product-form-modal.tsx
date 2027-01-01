@@ -12,7 +12,7 @@ import { PRODUCT_SLUG_MAX_LENGTH } from '@/components/form/product/constants';
 import { CompCategorySelect } from '@/components/form/product/comp-category-select';
 import { useMutationProduct } from '@/lib/hooks/product/use-mutation-product';
 import { translate, translateError } from '@/locales/translate';
-import type { TypeProductDetail, TypeProductPayload } from '@/types/type-product';
+import type { TypeProductDetail, TypeProductSaveRequest } from '@/types/type-product';
 
 const NUMBER_PROPS: InputNumberProps<number> = {
   max: MAX_INT4,
@@ -33,7 +33,7 @@ type Props = {
 
 /** Mount it only while open: the form takes its initial values from `editing` once. */
 export function CompProductFormModal({ editing, onClose }: Props) {
-  const [form] = Form.useForm<TypeProductPayload>();
+  const [form] = Form.useForm<TypeProductSaveRequest>();
   const { mutationCreate, mutationUpdate } = useMutationProduct(form);
   useRevalidateOnLocale(form);
   const required = { required: true, message: translateError('validation.required') };
@@ -45,7 +45,7 @@ export function CompProductFormModal({ editing, onClose }: Props) {
     }
   };
 
-  const handleFinish = (values: TypeProductPayload) => {
+  const handleFinish = (values: TypeProductSaveRequest) => {
     const payload = { ...values, description: values.description?.trim() || null };
     if (editing) {
       mutationUpdate.mutate(

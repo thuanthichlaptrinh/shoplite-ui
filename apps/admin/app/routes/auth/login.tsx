@@ -1,20 +1,14 @@
 import { ApiError, type AuthMe, type LoginPayload } from '@repo/api';
 import { readReturnPath, useLocale } from '@repo/shared';
 import { CompLocaleSwitch, CompLogo } from '@repo/ui';
-import { Divider } from 'antd';
-import { Headset, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { redirect, useNavigate, useSearchParams } from 'react-router';
 import { session } from '@/api/session';
 import { CompChangePasswordForm } from '@/components/auth/comp-change-password-form';
 import { CompLoginForm } from '@/components/auth/comp-login-form';
 import { findFirstPage, findPage } from '@/config/page-access';
-import { SAMPLE_ACCOUNTS, SAMPLE_PASSWORD } from '@/config/sample-accounts';
 import { useSession } from '@/lib/auth/use-session';
 import { translate } from '@/locales/translate';
-import { env } from '@/schema/env';
-
-const SAMPLE_ICONS = { super_admin: ShieldCheck, support: Headset };
 
 /** The page they wanted, if they may see it, otherwise the first one they may. */
 function landingPath({ permissions }: AuthMe, search: URLSearchParams): string {
@@ -86,32 +80,6 @@ export default function LoginPage() {
             </>
           ) : (
             <CompLoginForm error={error} isLoading={isLoading} onSubmit={signIn} />
-          )}
-          {env.VITE_USE_API || mustChange ? null : (
-            <>
-              <Divider plain>{translate('login', 'or_sample')}</Divider>
-              <div className="flex flex-col gap-3">
-                {SAMPLE_ACCOUNTS.map(({ email, key }) => {
-                  const Icon = SAMPLE_ICONS[key];
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => signIn({ email, password: SAMPLE_PASSWORD })}
-                      className="flex cursor-pointer items-center gap-4 rounded-md border border-(--app-border) p-3 text-left hover:border-(--app-primary)"
-                    >
-                      <Icon className="size-6 text-(--app-primary)" />
-                      <span>
-                        <span className="block font-medium">{translate('login', `sample_${key}`)}</span>
-                        <span className="text-sm text-(--app-text-muted)">
-                          {translate('login', `sample_${key}_hint`)}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
           )}
         </section>
       </main>

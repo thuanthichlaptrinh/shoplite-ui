@@ -1,7 +1,7 @@
 import { loginPath, useLocale } from '@repo/shared';
 import { CompAppShell, CompGlobalSearch, CompLocaleSwitch, CompModal } from '@repo/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Avatar, Dropdown, Result, type MenuProps } from 'antd';
+import { Avatar, Dropdown, Result, type MenuProps } from 'antd';
 import { ChevronDown, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
@@ -12,7 +12,6 @@ import { findPage } from '@/config/page-access';
 import { requireStaff } from '@/lib/auth/require-staff';
 import { useCan, useSession } from '@/lib/auth/use-session';
 import { translate } from '@/locales/translate';
-import { env } from '@/schema/env';
 
 export const clientLoader = requireStaff;
 
@@ -97,7 +96,6 @@ export default function LayoutMain() {
         </div>
       }
     >
-      {env.VITE_USE_API ? null : <Alert closable type="info" title={translate('common', 'sample_data')} />}
       {isAllowed ? (
         <Outlet />
       ) : (

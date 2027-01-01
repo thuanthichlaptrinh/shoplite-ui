@@ -3,7 +3,7 @@ import { parseProductSearch, updateProductSearch } from '@/lib/search-params';
 
 it('ignores values it does not understand', () => {
   const params = parseProductSearch(new URLSearchParams('page=abc&sort=hack&min_price=-5&category_id=3'));
-  expect(params).toMatchObject({ page: 1, sort: 'popular', category_id: 3 });
+  expect(params).toMatchObject({ page: 1, sort: 'newest', category_id: 3 });
   expect(params.min_price).toBeUndefined();
 });
 

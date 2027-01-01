@@ -11,10 +11,10 @@ import { PRODUCT_FIELDS } from '@/components/form/product/constants';
 import { QUERY_KEY } from '@/config/query-setting';
 import { getErrorMessage, handleFormMutationError } from '@/lib/errors';
 import { translate } from '@/locales/translate';
-import type { TypeProduct, TypeProductPayload } from '@/types/type-product';
+import type { TypeProduct, TypeProductSaveRequest, TypeProductUpdateRequest } from '@/types/type-product';
 
 /** Pass the form to show errors under its fields. */
-export function useMutationProduct(form?: FormInstance<TypeProductPayload>) {
+export function useMutationProduct(form?: FormInstance<TypeProductSaveRequest>) {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -37,7 +37,7 @@ export function useMutationProduct(form?: FormInstance<TypeProductPayload>) {
   });
 
   const mutationCreate = useMutation({
-    mutationFn: ({ payload }: { payload: TypeProductPayload }) => apiCreateProduct(payload),
+    mutationFn: ({ payload }: { payload: TypeProductSaveRequest }) => apiCreateProduct(payload),
     onSuccess: () => {
       message.success(translate('product', 'created_success'));
     },
@@ -48,8 +48,7 @@ export function useMutationProduct(form?: FormInstance<TypeProductPayload>) {
   const mutationUpdate = useMutation({
     // The lock_version is the one the form was opened with. A refetched one would silently overwrite the change of
     // someone else.
-    mutationFn: ({ id, payload }: { id: number; payload: TypeProductPayload & { lock_version: number } }) =>
-      apiUpdateProduct(id, payload),
+    mutationFn: ({ id, payload }: { id: number; payload: TypeProductUpdateRequest }) => apiUpdateProduct(id, payload),
     onSuccess: () => {
       message.success(translate('product', 'updated_success'));
     },

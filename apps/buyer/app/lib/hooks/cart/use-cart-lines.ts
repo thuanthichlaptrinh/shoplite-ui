@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { apiGetProductsByIds } from '@/api/api-product';
+import { apiGetProductDetail } from '@/api/api-product';
+import { FEATURES } from '@/config/features';
 import { QUERY_KEY } from '@/config/query-setting';
 import { useCartStore } from '@/lib/store/cart-store';
 import type { TypeProductDetail, TypeVariant } from '@/types/type-product';
@@ -16,14 +17,15 @@ export function useCartLines() {
   const ids = [...new Set(items.map((item) => item.product_id))].sort((a, b) => a - b);
   const query = useQuery({
     queryKey: [QUERY_KEY.getProductsByIds, ids],
-    queryFn: () => apiGetProductsByIds(ids),
+    queryFn: ({ signal }) => Promise.all(ids.map((id) => apiGetProductDetail(id, signal))),
+    enabled: FEATURES.productDetail && ids.length > 0,
     placeholderData: keepPreviousData,
   });
 
   const lines: TypeCartLine[] = items.flatMap((item) => {
-    const product = query.data?.data.find((other) => other.id === item.product_id);
+    const product = query.data?.find(({ data }) => data.id === item.product_id)?.data;
     const variant = product?.variants.find((other) => other.id === item.variant_id);
     return product && variant ? [{ product, variant, quantity: item.quantity }] : [];
   });
-  return { lines, isPending: query.isPending, isError: query.isError, refetch: query.refetch };
+  return { lines, isPending: query.isLoading, isError: query.isError, refetch: query.refetch };
 }

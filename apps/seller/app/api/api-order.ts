@@ -1,19 +1,25 @@
-import { respondData, type TypeDataResponse, type TypePaginatedResponse } from '@repo/shared';
+import { respondData } from '@repo/shared';
 import { changeOrder, countOrders, findOrder, listOrders } from '@/mocks/orders';
-import type { TypeOrder, TypeOrderAction, TypeOrderListParams, TypeOrderStatus } from '@/types/type-order';
+import type {
+  TypeOrderAction,
+  TypeOrderDetailResponse,
+  TypeOrderListParams,
+  TypeOrderListResponse,
+  TypeOrderSummaryResponse,
+} from '@/types/type-order';
 
 /** GET /seller/orders */
-export async function apiGetOrderList(params: TypeOrderListParams): Promise<TypePaginatedResponse<TypeOrder>> {
+export async function apiGetOrderList(params: TypeOrderListParams): Promise<TypeOrderListResponse> {
   return listOrders(params);
 }
 
 /** GET /seller/orders/summary */
-export async function apiGetOrderSummary(): Promise<TypeDataResponse<Record<TypeOrderStatus, number>>> {
+export async function apiGetOrderSummary(): Promise<TypeOrderSummaryResponse> {
   return respondData(countOrders());
 }
 
 /** GET /seller/orders/{id} */
-export async function apiGetOrderDetail(id: number): Promise<TypeDataResponse<TypeOrder>> {
+export async function apiGetOrderDetail(id: number): Promise<TypeOrderDetailResponse> {
   return respondData(findOrder(id));
 }
 
@@ -22,6 +28,6 @@ export async function apiChangeOrder(
   id: number,
   action: TypeOrderAction,
   reason: string | null = null,
-): Promise<TypeDataResponse<TypeOrder>> {
+): Promise<TypeOrderDetailResponse> {
   return respondData(changeOrder(id, action, reason));
 }

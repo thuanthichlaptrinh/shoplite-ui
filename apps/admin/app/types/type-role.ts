@@ -1,3 +1,5 @@
+import type { TypeDataResponse } from '@repo/shared';
+
 /** Same list as shoplite-api (src/modules/identity/domain/permission.ts) and permission-list.csv. */
 export const PERMISSIONS = [
   'dashboard.view',
@@ -53,4 +55,13 @@ export type TypeRole = {
   updated_at: string;
 };
 
-export type TypeRolePayload = Pick<TypeRole, 'name' | 'description' | 'permissions'>;
+export type TypeRoleSaveRequest = Pick<TypeRole, 'name' | 'description' | 'permissions'>;
+
+/** `lock_version` is the one the form was opened with. */
+export type TypeRoleUpdateRequest = TypeRoleSaveRequest & { lock_version: number };
+
+export type TypeRoleCreateRequest = TypeRoleSaveRequest & { code: string };
+
+export type TypeRoleListResponse = TypeDataResponse<TypeRole[]>;
+export type TypeRoleDetailResponse = TypeDataResponse<TypeRole>;
+export type TypePermissionGroupsResponse = TypeDataResponse<TypePermissionGroup[]>;

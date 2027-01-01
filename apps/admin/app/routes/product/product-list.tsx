@@ -12,10 +12,10 @@ import { Input, Select, Tabs } from 'antd';
 import { Eye, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { HAS_MARKETPLACE } from '@/api/api-product';
 import { CompCategorySelect } from '@/components/form/product/comp-category-select';
 import { CompProductFormModal } from '@/components/form/product/comp-product-form-modal';
 import { columnProducts } from '@/components/tables/columns/column-product';
+import { FEATURES } from '@/config/features';
 import { ROWS_PER_PAGE } from '@/config/query-setting';
 import { useCan } from '@/lib/auth/use-session';
 import { useMutationProduct } from '@/lib/hooks/product/use-mutation-product';
@@ -25,7 +25,7 @@ import { useShopNames } from '@/lib/hooks/shop/use-shop-names';
 import { translate } from '@/locales/translate';
 import { PRODUCT_TABS, type TypeProduct, type TypeProductDetail } from '@/types/type-product';
 
-const MARKETPLACE = { enabled: HAS_MARKETPLACE };
+const MARKETPLACE = { enabled: FEATURES.marketplace };
 
 export default function ProductListPage() {
   useLocale();
@@ -38,7 +38,7 @@ export default function ProductListPage() {
     per_page: ROWS_PER_PAGE,
     keyword: search.get('keyword') ?? undefined,
     category_id: readPositive(search, 'category_id'),
-    ...(HAS_MARKETPLACE
+    ...(FEATURES.marketplace
       ? { tab: readOneOf(search, 'tab', PRODUCT_TABS) ?? 'all', shop_id: readPositive(search, 'shop_id') }
       : {}),
   };
@@ -90,7 +90,7 @@ export default function ProductListPage() {
           ) : null
         }
       />
-      {HAS_MARKETPLACE ? (
+      {FEATURES.marketplace ? (
         <CompOverviewStrip
           icon={Eye}
           label={translate('product', 'visible_count')}
@@ -108,7 +108,7 @@ export default function ProductListPage() {
         />
       ) : null}
       <CompCard>
-        {HAS_MARKETPLACE ? (
+        {FEATURES.marketplace ? (
           <Tabs
             activeKey={params.tab}
             items={PRODUCT_TABS.map((tab) => ({
@@ -126,7 +126,7 @@ export default function ProductListPage() {
             className="max-w-80"
             defaultValue={params.keyword}
             maxLength={KEYWORD_MAX_LENGTH}
-            placeholder={translate('product', HAS_MARKETPLACE ? 'search' : 'search_name')}
+            placeholder={translate('product', FEATURES.marketplace ? 'search' : 'search_name')}
             onSearch={(keyword) => change({ keyword: keyword.trim() })}
           />
           <CompCategorySelect
@@ -136,7 +136,7 @@ export default function ProductListPage() {
             value={params.category_id}
             onChange={(categoryId) => change({ category_id: categoryId })}
           />
-          {HAS_MARKETPLACE ? (
+          {FEATURES.marketplace ? (
             <Select
               allowClear
               showSearch={{ optionFilterProp: 'label' }}
@@ -155,9 +155,9 @@ export default function ProductListPage() {
           <CompTable
             loading={products.isPending || products.isPlaceholderData}
             columns={columnProducts({
-              hasMarketplace: HAS_MARKETPLACE,
+              hasMarketplace: FEATURES.marketplace,
               canManage: can('product.manage'),
-              canModerate: HAS_MARKETPLACE && can('product.moderate'),
+              canModerate: FEATURES.marketplace && can('product.moderate'),
               busyId: busy?.id ?? null,
               onEdit: handleEdit,
               onDelete: handleDelete,

@@ -7,7 +7,7 @@ import { CompShopForm } from '@/components/shop/comp-shop-form';
 import { useProductSummary } from '@/lib/hooks/product/use-product-summary';
 import { useShop } from '@/lib/hooks/shop/use-shop';
 import { translate } from '@/locales/translate';
-import type { TypeShop, TypeShopPayload } from '@/types/type-shop';
+import type { TypeShop, TypeShopSaveRequest } from '@/types/type-shop';
 
 export default function ShopPage() {
   useLocale();
@@ -22,7 +22,7 @@ export default function ShopPage() {
 }
 
 function ShopProfile({ shop }: { shop: TypeShop }) {
-  const [values, setValues] = useState<TypeShopPayload>(shop);
+  const [values, setValues] = useState<TypeShopSaveRequest>(shop);
   const selling = useProductSummary().data?.data.selling;
   const isActive = shop.status === 'ACTIVE';
 

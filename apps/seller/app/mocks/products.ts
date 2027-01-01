@@ -1,7 +1,7 @@
 import type {
   TypeProduct,
   TypeProductListParams,
-  TypeProductPayload,
+  TypeProductSaveRequest,
   TypeProductSort,
   TypeProductTab,
   TypeStockOverview,
@@ -81,7 +81,7 @@ function replaceProduct(next: TypeProduct): TypeProduct {
 }
 
 /** PRD-13: a sku is unique within the shop. */
-function assertSkus(payload: TypeProductPayload, productId?: number): void {
+function assertSkus(payload: TypeProductSaveRequest, productId?: number): void {
   const others = new Set(
     db.products.filter((item) => item.id !== productId).flatMap((item) => item.variants.map((variant) => variant.sku)),
   );
@@ -93,14 +93,14 @@ function assertSkus(payload: TypeProductPayload, productId?: number): void {
   });
 }
 
-function toVariants(payload: TypeProductPayload, current?: TypeProduct): TypeProduct['variants'] {
+function toVariants(payload: TypeProductSaveRequest, current?: TypeProduct): TypeProduct['variants'] {
   return payload.variants.map((variant) => {
     const existing = current?.variants.find((item) => item.id === variant.id);
     return { ...variant, id: existing?.id ?? db.nextId++, is_sold: existing?.is_sold ?? false };
   });
 }
 
-export function createProduct(payload: TypeProductPayload): TypeProduct {
+export function createProduct(payload: TypeProductSaveRequest): TypeProduct {
   assertSkus(payload);
   return replaceProduct({
     ...payload,
@@ -123,7 +123,7 @@ function touch(product: TypeProduct, changes: Partial<TypeProduct>): TypeProduct
   });
 }
 
-export function updateProduct(id: number, payload: TypeProductPayload, lockVersion: number): TypeProduct {
+export function updateProduct(id: number, payload: TypeProductSaveRequest, lockVersion: number): TypeProduct {
   const product = findProduct(id);
   assertSkus(payload, id);
   const removedSold = product.variants.some(

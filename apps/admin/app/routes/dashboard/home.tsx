@@ -14,6 +14,7 @@ import {
 import { Input, Segmented, Skeleton } from 'antd';
 import { ClipboardList, LayoutGrid, Package, Search, Store } from 'lucide-react';
 import { useState } from 'react';
+import { CompSampleNotice } from '@/components/common/comp-sample-notice';
 import { columnShopPerformance } from '@/components/tables/columns/column-shop';
 import { useDashboard } from '@/lib/hooks/dashboard/use-dashboard';
 import { translate } from '@/locales/translate';
@@ -92,6 +93,7 @@ export default function DashboardPage() {
         title={translate('dashboard', 'title')}
         actions={<Segmented value={days} options={getPeriods()} onChange={setDays} />}
       />
+      <CompSampleNotice />
       {data ? (
         <>
           <CompTipBanner {...getTip(data.new_shops)} />

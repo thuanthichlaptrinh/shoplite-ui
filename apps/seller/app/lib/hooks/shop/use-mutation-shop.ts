@@ -5,7 +5,7 @@ import { SHOP_FIELDS } from '@/components/shop/constants';
 import { QUERY_KEY } from '@/config/query-setting';
 import { handleFormMutationError } from '@/lib/errors';
 import { translate } from '@/locales/translate';
-import type { TypeShopPayload } from '@/types/type-shop';
+import type { TypeShopSaveRequest, TypeShopUpdateRequest } from '@/types/type-shop';
 
 /** Errors show under the fields of the form. */
 export function useMutationShop(form: FormInstance) {
@@ -16,7 +16,7 @@ export function useMutationShop(form: FormInstance) {
   const onError = (error: Error) => handleFormMutationError(form, message, error, SHOP_FIELDS);
 
   const mutationCreate = useMutation({
-    mutationFn: ({ payload }: { payload: TypeShopPayload }) => apiOpenShop(payload),
+    mutationFn: ({ payload }: { payload: TypeShopSaveRequest }) => apiOpenShop(payload),
     onSuccess: () => {
       message.success(translate('shop', 'opened'));
     },
@@ -25,7 +25,7 @@ export function useMutationShop(form: FormInstance) {
   });
 
   const mutationUpdate = useMutation({
-    mutationFn: ({ payload }: { payload: TypeShopPayload & { lock_version: number } }) => apiUpdateShop(payload),
+    mutationFn: ({ payload }: { payload: TypeShopUpdateRequest }) => apiUpdateShop(payload),
     onSuccess: () => {
       message.success(translate('shop', 'saved'));
     },

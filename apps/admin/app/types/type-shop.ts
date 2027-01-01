@@ -1,3 +1,5 @@
+import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+
 export const SHOP_STATUSES = ['ACTIVE', 'SUSPENDED'] as const;
 export type TypeShopStatus = (typeof SHOP_STATUSES)[number];
 
@@ -22,3 +24,8 @@ export type TypeShopListParams = {
 };
 
 export type TypeShopSummary = Record<TypeShopStatus, number> & { total: number; revenue: number };
+
+export type TypeShopListResponse = TypePaginatedResponse<TypeShop>;
+export type TypeShopSummaryResponse = TypeDataResponse<TypeShopSummary>;
+export type TypeShopStatusResponse = TypeDataResponse<TypeShop>;
+export type TypeShopNamesResponse = TypeDataResponse<Pick<TypeShop, 'id' | 'name'>[]>;

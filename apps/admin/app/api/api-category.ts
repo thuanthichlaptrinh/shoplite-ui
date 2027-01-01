@@ -1,34 +1,38 @@
-import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
 import { httpApi } from '@/api/http-api';
 import { API_ENDPOINT } from '@/config/api-endpoint';
-import { mockCategoryApi } from '@/mocks/categories';
-import { env } from '@/schema/env';
 import type {
-  TypeCategory,
   TypeCategoryListParams,
-  TypeCategoryNode,
-  TypeCategoryPayload,
+  TypeCategoryListResponse,
+  TypeCategorySaveRequest,
+  TypeCategorySaveResponse,
+  TypeCategoryTreeResponse,
+  TypeCategoryUpdateRequest,
 } from '@/types/type-category';
 
-const realCategoryApi = {
-  list: (params: TypeCategoryListParams) =>
-    httpApi.get<TypePaginatedResponse<TypeCategory>>(API_ENDPOINT.categories.list, { params }),
-  tree: () => httpApi.get<TypeDataResponse<TypeCategoryNode[]>>(API_ENDPOINT.categoryTree),
-  create: (payload: TypeCategoryPayload) =>
-    httpApi.post<TypeDataResponse<TypeCategory>>(API_ENDPOINT.categories.list, payload),
-  update: (id: number, payload: TypeCategoryPayload & { lock_version: number }) =>
-    httpApi.put<TypeDataResponse<TypeCategory>>(API_ENDPOINT.categories.detail(id), payload),
-  remove: (id: number, lockVersion: number) =>
-    httpApi.delete(API_ENDPOINT.categories.detail(id), { params: { lock_version: lockVersion } }),
-};
+/** AD-01-API-01: one page of categories, parents and children alike. */
+export function apiGetCategoryList(
+  params: TypeCategoryListParams,
+  signal?: AbortSignal,
+): Promise<TypeCategoryListResponse> {
+  return httpApi.get<TypeCategoryListResponse>(API_ENDPOINT.categories.list, { params, signal });
+}
 
-export type TypeCategoryApi = typeof realCategoryApi;
+/** BU-01-API-01: the whole tree. Open to everyone. */
+export function apiGetCategoryTree(signal?: AbortSignal): Promise<TypeCategoryTreeResponse> {
+  return httpApi.get<TypeCategoryTreeResponse>(API_ENDPOINT.categories.tree, { signal });
+}
 
-/** This API exists in shoplite-api. Set VITE_USE_API=true to use it instead of the sample data. */
-const categoryApi: TypeCategoryApi = env.VITE_USE_API ? realCategoryApi : mockCategoryApi;
+/** AD-01-API-03: create a category. */
+export function apiCreateCategory(body: TypeCategorySaveRequest): Promise<TypeCategorySaveResponse> {
+  return httpApi.post<TypeCategorySaveResponse>(API_ENDPOINT.categories.list, body);
+}
 
-export const apiGetCategoryList = categoryApi.list;
-export const apiGetCategoryTree = categoryApi.tree;
-export const apiCreateCategory = categoryApi.create;
-export const apiUpdateCategory = categoryApi.update;
-export const apiDeleteCategory = categoryApi.remove;
+/** AD-01-API-04: update a category, or move it under another parent. */
+export function apiUpdateCategory(id: number, body: TypeCategoryUpdateRequest): Promise<TypeCategorySaveResponse> {
+  return httpApi.put<TypeCategorySaveResponse>(API_ENDPOINT.categories.detail(id), body);
+}
+
+/** AD-01-API-05: delete a category that has no products and no children. */
+export function apiDeleteCategory(id: number, lockVersion: number): Promise<void> {
+  return httpApi.delete(API_ENDPOINT.categories.detail(id), { params: { lock_version: lockVersion } });
+}

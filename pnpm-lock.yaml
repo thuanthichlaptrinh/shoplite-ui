@@ -214,9 +214,6 @@ importers:
       '@repo/api':
         specifier: workspace:*
         version: link:../../packages/api
-      '@repo/mocks':
-        specifier: workspace:*
-        version: link:../../packages/mocks
       '@repo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -284,9 +281,6 @@ importers:
       '@repo/api':
         specifier: workspace:*
         version: link:../../packages/api
-      '@repo/mocks':
-        specifier: workspace:*
-        version: link:../../packages/mocks
       '@repo/shared':
         specifier: workspace:*
         version: link:../../packages/shared

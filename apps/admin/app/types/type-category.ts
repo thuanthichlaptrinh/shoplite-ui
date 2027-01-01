@@ -1,3 +1,5 @@
+import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+
 export type TypeCategory = {
   id: number;
   parent_id: number | null;
@@ -17,4 +19,11 @@ export type TypeCategoryListParams = {
   keyword?: string;
 };
 
-export type TypeCategoryPayload = Pick<TypeCategory, 'name' | 'slug' | 'parent_id'>;
+export type TypeCategorySaveRequest = Pick<TypeCategory, 'name' | 'slug' | 'parent_id'>;
+
+/** `lock_version` is the one the form was opened with. */
+export type TypeCategoryUpdateRequest = TypeCategorySaveRequest & { lock_version: number };
+
+export type TypeCategoryListResponse = TypePaginatedResponse<TypeCategory>;
+export type TypeCategoryTreeResponse = TypeDataResponse<TypeCategoryNode[]>;
+export type TypeCategorySaveResponse = TypeDataResponse<TypeCategory>;

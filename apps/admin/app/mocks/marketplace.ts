@@ -1,14 +1,9 @@
 import { ApiError } from '@repo/api';
-import { mockImages } from '@repo/mocks';
-import { respondData, slugify } from '@repo/shared';
 import dayjs from 'dayjs';
 import type { TypeDashboard, TypePeriodTotals } from '@/types/type-dashboard';
-import type { TypeProductApi } from '@/api/api-product';
-import type { TypeProduct, TypeProductDetail, TypeProductPayload, TypeProductSummary } from '@/types/type-product';
 import type { TypeShop, TypeShopListParams, TypeShopStatus, TypeShopSummary } from '@/types/type-shop';
-import { countCategories, findBranchIds, findCategoryName } from './categories';
 
-// Stands in for the shop, product and dashboard APIs of the admin (M3, M4). Reloading the page puts everything back.
+// Stands in for the shop and dashboard APIs of the admin (M3, M4). Reloading the page puts everything back.
 
 const NEW_SHOP_DAYS = 7;
 const SHOPS_SHOWN = 12;
@@ -89,7 +84,7 @@ function toShop(shop: StoredShop): TypeShop {
   return {
     ...shop,
     owner_email: `shop${shop.id}@example.test`,
-    product_count: products.filter((product) => product.shop_id === shop.id).length,
+    product_count: PRODUCT_COUNTS[shop.id - 1] ?? 0,
     order_count: sales.orders,
     revenue: sales.revenue,
   };
@@ -127,173 +122,14 @@ export function setShopStatus(id: number, status: TypeShopStatus): TypeShop {
   return toShop(next);
 }
 
-// --- products ---------------------------------------------------------------
-
-/** [picture, name, category, shop, price, hidden] */
-const PRODUCT_SEEDS: [string, string, number, number, number, boolean?][] = [
-  ['t-shirt', 'Áo thun cotton cổ tròn phối sọc unisex', 1, 1, 89000],
-  ['mobile-phone', 'Điện thoại Lite X1 màn hình 6.5 inch', 2, 3, 4290000],
-  ['laptop', 'Laptop văn phòng mỏng nhẹ 14 inch 1.3kg', 3, 3, 12490000],
-  ['headphone', 'Tai nghe chụp tai không dây pin 40 giờ', 4, 12, 399000],
-  ['watch', 'Đồng hồ đeo tay dây silicon chống nước', 5, 10, 289000],
-  ['running-shoe', 'Giày thể thao đế êm chạy bộ hằng ngày', 6, 6, 320000],
-  ['handbag', 'Túi xách tay công sở hai ngăn', 7, 11, 245000],
-  ['cooking', 'Chảo chống dính đáy từ tay cầm cách nhiệt', 8, 5, 189000],
-  ['couch-and-lamp', 'Ghế sofa hai chỗ kèm đèn cây', 9, 13, 3890000],
-  ['lotion-bottle', 'Sữa dưỡng thể cấp ẩm hương hoa', 10, 9, 129000],
-  ['teddy-bear', 'Gấu bông ôm ngủ lông mịn 40cm', 11, 8, 139000],
-  ['books', 'Bộ ba sách tự học lập trình web', 12, 7, 285000],
-  ['jeans', 'Quần jeans ống đứng co giãn nhẹ', 1, 2, 259000],
-  ['camera', 'Máy ảnh du lịch ống kính zoom 24-70mm', 2, 3, 8990000],
-  ['keyboard', 'Bàn phím không dây gõ êm pin 6 tháng', 3, 3, 349000],
-  ['studio-microphone', 'Micro thu âm để bàn cắm USB', 4, 12, 590000],
-  ['alarm-clock', 'Đồng hồ báo thức hai chuông để bàn', 5, 10, 119000],
-  ['hiking-boot', 'Giày boot leo núi chống trượt cổ cao', 6, 6, 690000, true],
-  ['backpack', 'Balo đi học nhiều ngăn chống thấm nước', 7, 11, 329000],
-  ['teapot', 'Ấm trà gốm tráng men có lọc', 8, 5, 159000],
-  ['bed', 'Giường ngủ đơn khung gỗ 1m2', 9, 4, 2690000],
-  ['lipstick', 'Son môi lì mịn lâu trôi', 10, 14, 149000, true],
-  ['baby-bottle', 'Bình sữa cổ rộng chống đầy hơi', 11, 1, 99000],
-  ['notebook', 'Sổ tay bìa da ghi chép công việc A5', 12, 7, 49000],
-  ['dress', 'Đầm hai dây xòe dáng dài đi tiệc', 1, 2, 219000],
-  ['potted-plant', 'Cây cảnh để bàn chậu đất nung', 9, 4, 89000],
-  ['high-heeled-shoe', 'Giày cao gót mũi nhọn 7cm đi làm', 6, 2, 279000],
-  ['radio', 'Radio cổ điển có loa Bluetooth', 4, 14, 450000, true],
-];
-
-type StoredProduct = Omit<TypeProductDetail, 'category_name' | 'shop_name'>;
-
-let products: StoredProduct[] = PRODUCT_SEEDS.map(([picture, name, category_id, shop_id, price, hidden], index) => ({
-  id: index + 1,
-  name,
-  slug: slugify(name),
-  description: `${name}.`,
-  lock_version: 0,
-  created_at: dayjs()
-    .subtract(60 + index, 'day')
-    .toISOString(),
-  image_url: mockImages(picture)[0] ?? null,
-  category_id,
-  shop_id,
-  price,
-  stock: index % 9 === 4 ? 0 : 4 + Math.round(pseudo(index + 3) * 160),
-  sold_count: 20 + Math.round(pseudo(index + 50) * 4200),
-  is_hidden: hidden ?? false,
-  updated_at: dayjs()
-    .subtract(index * 9 + 1, 'hour')
-    .toISOString(),
-}));
-
-let nextProductId = products.length + 1;
-
-export const hasProducts = (categoryId: number): boolean =>
-  products.some((product) => product.category_id === categoryId);
-
-const toDetail = (product: StoredProduct): TypeProductDetail => ({
-  ...product,
-  category_name: findCategoryName(product.category_id) ?? '',
-  shop_name: shops.find((shop) => shop.id === product.shop_id)?.name,
-});
-
-const toProduct: (product: StoredProduct) => TypeProduct = toDetail;
-
-const invalid = (field: string, message_key: string) =>
-  new ApiError(422, message_key.startsWith('business') ? 'BUSINESS_RULE_CONFLICT' : 'VALIDATION_FAILED', [
-    { field, rule: message_key.split('.')[1]!, message_key, params: {} },
-  ]);
-
-function findProduct(id: number, lockVersion?: number): StoredProduct {
-  const product = products.find((item) => item.id === id);
-  if (!product) {
-    throw notFound();
-  }
-  if (lockVersion !== undefined && product.lock_version !== lockVersion) {
-    throw new ApiError(409, 'DB_OPTIMISTIC_LOCK_FAILED', [
-      { field: 'lock_version', rule: 'optimistic_lock', message_key: 'optimistic_lock', params: {} },
-    ]);
-  }
-  return product;
-}
-
-function assertProduct({ category_id, slug }: TypeProductPayload, id?: number): void {
-  if (findCategoryName(category_id) === undefined) {
-    throw invalid('category_id', 'business.category_not_found');
-  }
-  if (products.some((product) => product.slug === slug && product.id !== id)) {
-    throw invalid('slug', 'validation.unique');
-  }
-}
-
-/** Follows the rules of shoplite-api (PRD-01 to PRD-04). */
-export const mockProductApi: TypeProductApi = {
-  async list({ page, per_page, tab = 'all', keyword, category_id, shop_id }) {
-    const needle = keyword?.toLowerCase();
-    const branch = category_id === undefined ? null : findBranchIds(category_id);
-    const found = products
-      .map(toProduct)
-      .filter(
-        (product) =>
-          (tab === 'all' || product.is_hidden === (tab === 'hidden')) &&
-          (!branch || branch.includes(product.category_id)) &&
-          (shop_id === undefined || product.shop_id === shop_id) &&
-          (!needle || [product.name, product.shop_name].some((text) => text?.toLowerCase().includes(needle))),
-      )
-      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
-    return paginate(found, page, per_page);
-  },
-
-  async detail(id) {
-    return respondData(toDetail(findProduct(id)));
-  },
-
-  async create(payload) {
-    assertProduct(payload);
-    const time = new Date().toISOString();
-    const product: StoredProduct = {
-      ...payload,
-      id: nextProductId++,
-      lock_version: 0,
-      created_at: time,
-      updated_at: time,
-      image_url: null,
-      sold_count: 0,
-      is_hidden: false,
-    };
-    products = [product, ...products];
-    return respondData(toDetail(product));
-  },
-
-  async update(id, { lock_version, ...payload }) {
-    const product = findProduct(id, lock_version);
-    assertProduct(payload, id);
-    const next = { ...product, ...payload, lock_version: lock_version + 1, updated_at: new Date().toISOString() };
-    products = products.map((item) => (item.id === id ? next : item));
-    return respondData(toDetail(next));
-  },
-
-  async remove(id, lockVersion) {
-    findProduct(id, lockVersion);
-    products = products.filter((item) => item.id !== id);
-  },
-};
-
-export function summarizeProducts(): TypeProductSummary {
-  const visible = products.filter((product) => !product.is_hidden);
-  return {
-    all: products.length,
-    visible: visible.length,
-    hidden: products.length - visible.length,
-    sold_out: visible.filter((product) => product.stock === 0).length,
-  };
-}
-
-export function setProductHidden(id: number, isHidden: boolean): TypeProduct {
-  const next = { ...findProduct(id), is_hidden: isHidden, updated_at: new Date().toISOString() };
-  products = products.map((item) => (item.id === id ? next : item));
-  return toProduct(next);
-}
-
 export const listShopNames = () => shops.map(({ id, name }) => ({ id, name }));
+
+// --- products and categories ---------------------------------------------
+
+/** How many products each shop has, in the order of SHOP_SEEDS. */
+const PRODUCT_COUNTS = [3, 3, 4, 3, 2, 2, 2, 1, 1, 2, 2, 2, 1, 2];
+const HIDDEN_PRODUCTS = 3;
+const CATEGORIES = { root: 12, child: 3 };
 
 // --- dashboard --------------------------------------------------------------
 
@@ -321,8 +157,7 @@ function periodTotals(from: number, to: number): TypePeriodTotals {
 
 export function buildDashboard(dayCount: number): TypeDashboard {
   const shopCounts = summarizeShops();
-  const productCounts = summarizeProducts();
-  const categoryCounts = countCategories();
+  const productCount = PRODUCT_COUNTS.reduce((sum, count) => sum + count, 0);
 
   return {
     counts: {
@@ -330,10 +165,10 @@ export function buildDashboard(dayCount: number): TypeDashboard {
       orders_shipping: 128,
       shops_active: shopCounts.ACTIVE,
       shops_suspended: shopCounts.SUSPENDED,
-      products_visible: productCounts.visible,
-      products_hidden: productCounts.hidden,
-      categories_root: categoryCounts.root,
-      categories_child: categoryCounts.child,
+      products_visible: productCount - HIDDEN_PRODUCTS,
+      products_hidden: HIDDEN_PRODUCTS,
+      categories_root: CATEGORIES.root,
+      categories_child: CATEGORIES.child,
     },
     new_shops: shops.filter((shop) => dayjs().diff(shop.created_at, 'day') < NEW_SHOP_DAYS).length,
     days: Array.from({ length: dayCount }, (_, index) => {

@@ -1,10 +1,10 @@
-import { respondData, type TypeDataResponse } from '@repo/shared';
+import { respondData } from '@repo/shared';
 import { buildDashboard } from '@/mocks/marketplace';
-import type { TypeDashboard } from '@/types/type-dashboard';
+import type { TypeDashboardResponse } from '@/types/type-dashboard';
 
-// Not in shoplite-api yet, so VITE_USE_API has no effect here. Connecting it means replacing the body of each function.
+// Sample data: shoplite-api does not have this yet. Connecting it means replacing the body with a call to httpApi.
 
 /** GET /admin/dashboard?days= */
-export async function apiGetDashboard(days: number): Promise<TypeDataResponse<TypeDashboard>> {
+export async function apiGetDashboard(days: number): Promise<TypeDashboardResponse> {
   return respondData(buildDashboard(days));
 }

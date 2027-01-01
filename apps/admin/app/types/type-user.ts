@@ -1,3 +1,5 @@
+import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
+
 export const USER_STATUSES = ['ACTIVE', 'LOCKED'] as const;
 export type TypeUserStatus = (typeof USER_STATUSES)[number];
 
@@ -43,8 +45,21 @@ export type TypeUserListParams = {
   status?: TypeUserStatus;
 };
 
-export type TypeUserPayload = Pick<TypeUser, 'email' | 'full_name'>;
+export type TypeUserSaveRequest = Pick<TypeUser, 'email' | 'full_name'>;
 
 /** Given by what people do: register, open a shop. Never by hand. */
 export const EARNED_ROLES: readonly string[] = ['BUYER', 'SELLER'];
 export const isStaffRole = (role: { code: string }): boolean => !EARNED_ROLES.includes(role.code);
+
+/** `lock_version` is the one the form was opened with. */
+export type TypeUserUpdateRequest = TypeUserSaveRequest & { lock_version: number };
+
+export type TypeUserCreateRequest = TypeUserSaveRequest & { role_ids: number[] };
+
+export type TypeUserRolesRequest = { role_ids: number[]; lock_version: number };
+
+export type TypeUserListResponse = TypePaginatedResponse<TypeUser>;
+export type TypeUserDetailResponse = TypeDataResponse<TypeUserDetail>;
+export type TypeUserSaveResponse = TypeDataResponse<TypeUser>;
+export type TypeUserCreateResponse = TypeDataResponse<TypeUser & { temporary_password: string }>;
+export type TypeUserPasswordResponse = TypeDataResponse<{ temporary_password: string }>;

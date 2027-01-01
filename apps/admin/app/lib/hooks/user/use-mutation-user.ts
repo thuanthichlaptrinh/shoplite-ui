@@ -14,7 +14,7 @@ import { USER_FIELDS } from '@/components/form/user/constants';
 import { QUERY_KEY } from '@/config/query-setting';
 import { handleFormMutationError } from '@/lib/errors';
 import { translate } from '@/locales/translate';
-import type { TypeUser, TypeUserPayload } from '@/types/type-user';
+import type { TypeUser, TypeUserCreateRequest, TypeUserUpdateRequest } from '@/types/type-user';
 
 /** Pass the form to show errors under its fields. */
 export function useMutationUser(form?: FormInstance) {
@@ -31,7 +31,7 @@ export function useMutationUser(form?: FormInstance) {
   const onError = (error: Error) => handleFormMutationError(form, message, error, USER_FIELDS);
 
   const mutationCreate = useMutation({
-    mutationFn: ({ payload }: { payload: TypeUserPayload & { role_ids: number[] } }) => apiCreateUser(payload),
+    mutationFn: ({ payload }: { payload: TypeUserCreateRequest }) => apiCreateUser(payload),
     onSuccess: () => {
       message.success(translate('user', 'created'));
     },
@@ -40,8 +40,7 @@ export function useMutationUser(form?: FormInstance) {
   });
 
   const mutationUpdate = useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: TypeUserPayload & { lock_version: number } }) =>
-      apiUpdateUser(id, payload),
+    mutationFn: ({ id, payload }: { id: number; payload: TypeUserUpdateRequest }) => apiUpdateUser(id, payload),
     onSuccess: () => {
       message.success(translate('user', 'saved'));
     },

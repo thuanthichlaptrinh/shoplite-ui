@@ -1,3 +1,5 @@
+import type { TypeDataResponse } from '@repo/shared';
+
 export type TypeShop = {
   id: number;
   name: string;
@@ -8,4 +10,10 @@ export type TypeShop = {
   created_at: string;
 };
 
-export type TypeShopPayload = Pick<TypeShop, 'name' | 'description' | 'location'>;
+export type TypeShopSaveRequest = Pick<TypeShop, 'name' | 'description' | 'location'>;
+
+/** `lock_version` is the one the form was opened with. */
+export type TypeShopUpdateRequest = TypeShopSaveRequest & { lock_version: number };
+
+export type TypeShopResponse = TypeDataResponse<TypeShop | null>;
+export type TypeShopSaveResponse = TypeDataResponse<TypeShop>;
