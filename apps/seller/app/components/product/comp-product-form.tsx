@@ -1,21 +1,18 @@
-import { CompCard, useRevalidateOnLocale } from '@repo/ui';
-import { App, Button, Form, Input, Select, Switch } from 'antd';
+import { PRODUCT_NAME_MAX_LENGTH, PRODUCT_DESCRIPTION_MAX_LENGTH } from '@repo/shared';
+import { PRODUCT_FIELDS, MAX_IMAGE_MB, MAX_IMAGES } from '@/components/product/constants';
+import { CompCard, useRevalidateOnLocale, CompLeaveGuard, CompButton } from '@repo/ui';
+import { App, Form, Input, Select, Switch } from 'antd';
 import { useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { CompLeaveGuard } from '@/components/common/comp-leave-guard';
 import { CompImageField } from '@/components/product/comp-image-field';
 import { CompProductPreview } from '@/components/product/comp-product-preview';
 import { CompVariantFields } from '@/components/product/comp-variant-fields';
 import { applyFormError, getErrorMessage } from '@/lib/errors';
-import { useCategories, useProductMutations } from '@/lib/hooks/use-product';
-import { MAX_IMAGE_MB, MAX_IMAGES } from '@/lib/image-file';
+import { useCategories } from '@/lib/hooks/product/use-categories';
+import { useMutationProduct } from '@/lib/hooks/product/use-mutation-product';
 import { toFormValues, toPayload, type TypeProductValues } from '@/lib/product-form';
 import { translate, translateError } from '@/locales/translate';
 import type { TypeProduct } from '@/types/type-product';
-
-const FIELDS = ['name', 'category_id', 'description', 'images', 'option_name', 'variants'] as const;
-const NAME_MAX_LENGTH = 200;
-const DESCRIPTION_MAX_LENGTH = 5000;
 
 /** Mount it with a key that changes with `product`: the form reads it once. */
 export function CompProductForm({ product }: { product: TypeProduct | null }) {
@@ -23,13 +20,13 @@ export function CompProductForm({ product }: { product: TypeProduct | null }) {
   const navigate = useNavigate();
   const [form] = Form.useForm<TypeProductValues>();
   const categories = useCategories().data?.data;
-  const { save, setPublished } = useProductMutations();
+  const { mutationSave, mutationSetPublished } = useMutationProduct();
   const dirty = useRef(false);
   const isDirty = useCallback(() => dirty.current, []);
   useRevalidateOnLocale(form);
 
   const isPublished = product?.status === 'PUBLISHED';
-  const isSaving = save.isPending || setPublished.isPending;
+  const isSaving = mutationSave.isPending || mutationSetPublished.isPending;
   const soldIds = new Set(product?.variants.filter((variant) => variant.is_sold).map((variant) => variant.id));
   const required = { required: true, message: translateError('validation.required') };
 
@@ -56,9 +53,9 @@ export function CompProductForm({ product }: { product: TypeProduct | null }) {
 
     let saved: TypeProduct;
     try {
-      saved = (await save.mutateAsync({ editing: product, payload: toPayload(values) })).data;
+      saved = (await mutationSave.mutateAsync({ editing: product, payload: toPayload(values) })).data;
     } catch (error) {
-      if (!applyFormError(form, error, FIELDS)) {
+      if (!applyFormError(form, error, PRODUCT_FIELDS)) {
         message.error(getErrorMessage(error));
       }
       return;
@@ -67,7 +64,7 @@ export function CompProductForm({ product }: { product: TypeProduct | null }) {
     dirty.current = false;
     if (publish) {
       try {
-        await setPublished.mutateAsync({ id: saved.id, published: true });
+        await mutationSetPublished.mutateAsync({ id: saved.id, published: true });
         message.success(translate('product', 'published'));
       } catch (error) {
         // The draft is safe: say what stops it from being published and stay on it.
@@ -101,7 +98,11 @@ export function CompProductForm({ product }: { product: TypeProduct | null }) {
               <CompImageField />
             </Form.Item>
             <Form.Item name="name" label={translate('product', 'name')} rules={[{ ...required, whitespace: true }]}>
-              <Input showCount maxLength={NAME_MAX_LENGTH} placeholder={translate('product', 'name_placeholder')} />
+              <Input
+                showCount
+                maxLength={PRODUCT_NAME_MAX_LENGTH}
+                placeholder={translate('product', 'name_placeholder')}
+              />
             </Form.Item>
             <Form.Item name="category_id" label={translate('product', 'category')} rules={[required]}>
               <Select
@@ -113,7 +114,7 @@ export function CompProductForm({ product }: { product: TypeProduct | null }) {
               <Input.TextArea
                 showCount
                 rows={7}
-                maxLength={DESCRIPTION_MAX_LENGTH}
+                maxLength={PRODUCT_DESCRIPTION_MAX_LENGTH}
                 placeholder={translate('product', 'description_placeholder')}
               />
             </Form.Item>
@@ -135,21 +136,21 @@ export function CompProductForm({ product }: { product: TypeProduct | null }) {
       </div>
       <CompLeaveGuard isDirty={isDirty} />
       <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap justify-end gap-3 rounded-t-lg border-t border-(--app-border) bg-(--app-bg-card) px-5 py-3 shadow-lg">
-        <Button disabled={isSaving} onClick={() => navigate('/products')}>
+        <CompButton disabled={isSaving} onClick={() => navigate('/products')}>
           {translate('common', 'cancel')}
-        </Button>
+        </CompButton>
         {isPublished || product?.is_hidden ? (
-          <Button type="primary" loading={isSaving} onClick={() => submit(false)}>
+          <CompButton type="primary" loading={isSaving} onClick={() => submit(false)}>
             {translate('common', 'save')}
-          </Button>
+          </CompButton>
         ) : (
           <>
-            <Button disabled={isSaving} onClick={() => submit(false)}>
+            <CompButton disabled={isSaving} onClick={() => submit(false)}>
               {translate('product', 'save_draft')}
-            </Button>
-            <Button type="primary" loading={isSaving} onClick={() => submit(true)}>
+            </CompButton>
+            <CompButton type="primary" loading={isSaving} onClick={() => submit(true)}>
               {translate('product', 'save_publish')}
-            </Button>
+            </CompButton>
           </>
         )}
       </div>

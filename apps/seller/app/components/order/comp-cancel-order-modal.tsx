@@ -1,9 +1,10 @@
-import { Form, Input, Modal, Radio } from 'antd';
+import { CompModal } from '@repo/ui';
+import { REASON_MAX_LENGTH } from '@repo/shared';
+import { Form, Input, Radio } from 'antd';
 import { translate, translateError } from '@/locales/translate';
 import type { TypeOrder } from '@/types/type-order';
 
 const OTHER = 'other';
-const REASON_MAX_LENGTH = 200;
 const getReasons = () => [
   ...(['reason_stock', 'reason_address', 'reason_buyer'] as const).map((key) => ({
     value: translate('order', key),
@@ -28,11 +29,10 @@ export function CompCancelOrderModal({ order, loading, onSubmit, onClose }: Comp
   const required = { required: true, whitespace: true, message: translateError('validation.required') };
 
   return (
-    <Modal
-      open
+    <CompModal
       title={translate('order', 'cancel_title', { code: order.code })}
       okText={translate('order', 'cancel')}
-      okButtonProps={{ danger: true }}
+      danger
       cancelText={translate('common', 'close')}
       confirmLoading={loading}
       onOk={form.submit}
@@ -59,6 +59,6 @@ export function CompCancelOrderModal({ order, loading, onSubmit, onClose }: Comp
           </Form.Item>
         ) : null}
       </Form>
-    </Modal>
+    </CompModal>
   );
 }

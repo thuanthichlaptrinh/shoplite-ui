@@ -14,11 +14,8 @@ export const vi = {
     all: 'Tất cả',
     see_all: 'Xem tất cả',
     actions: 'Thao tác',
-    load_failed: 'Không tải được dữ liệu',
     empty: 'Không có dữ liệu',
-    not_found: 'Không tìm thấy trang',
     back_home: 'Về trang tổng quan',
-    total: 'Tổng {{count}}',
     sample_data: 'Đang dùng dữ liệu mẫu. Tải lại trang thì mọi thay đổi trở về ban đầu.',
   },
   nav: {
@@ -207,10 +204,6 @@ export const vi = {
     check_price: 'Giá cho mọi phân loại',
     save_draft: 'Lưu nháp',
     save_publish: 'Lưu và đăng bán',
-    leave_title: 'Bỏ các thay đổi chưa lưu?',
-    leave_text: 'Nội dung bạn vừa nhập sẽ mất.',
-    leave_ok: 'Bỏ thay đổi',
-    leave_cancel: 'Ở lại',
   },
   order: {
     title: 'Đơn hàng',

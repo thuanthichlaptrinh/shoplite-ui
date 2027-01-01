@@ -1,8 +1,6 @@
 import { translate } from '@/locales/translate';
 import type { TypeProduct, TypeProductPayload } from '@/types/type-product';
 
-export const MAX_VARIANTS = 50;
-
 export type TypeVariantValues = {
   id?: number;
   name?: string;

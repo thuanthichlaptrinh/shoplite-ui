@@ -1,3 +1,4 @@
+import { cn } from '@repo/shared';
 import { CompCard, CompImage } from '@repo/ui';
 import { Form, type FormInstance } from 'antd';
 import { Circle, CircleCheck } from 'lucide-react';
@@ -37,7 +38,7 @@ export function CompProductPreview({ form }: { form: FormInstance<TypeProductVal
       <CompCard title={translate('product', 'checklist')}>
         <ul className="flex flex-col gap-2.5 text-sm">
           {checks.map(({ label, done }) => (
-            <li key={label} className={`flex items-center gap-2 ${done ? '' : 'text-(--app-text-muted)'}`}>
+            <li key={label} className={cn('flex items-center gap-2', done ? '' : 'text-(--app-text-muted)')}>
               {done ? <CircleCheck className="size-4.5 text-(--app-success)" /> : <Circle className="size-4.5" />}
               {label}
             </li>

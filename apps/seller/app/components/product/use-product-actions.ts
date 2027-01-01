@@ -1,18 +1,20 @@
+import { useConfirm } from '@repo/ui';
 import { App } from 'antd';
 import { getErrorMessage } from '@/lib/errors';
-import { useProductMutations } from '@/lib/hooks/use-product';
+import { useMutationProduct } from '@/lib/hooks/product/use-mutation-product';
 import { translate } from '@/locales/translate';
 import type { TypeProduct } from '@/types/type-product';
 
 /** Publish, unpublish and delete, with their messages. Shared by the list and the edit page. */
 export function useProductActions() {
-  const { message, modal } = App.useApp();
-  const { setPublished, remove } = useProductMutations();
+  const { message } = App.useApp();
+  const confirm = useConfirm();
+  const { mutationSetPublished, mutationDelete } = useMutationProduct();
 
   const togglePublished = async (product: TypeProduct): Promise<void> => {
     const published = product.status !== 'PUBLISHED';
     try {
-      await setPublished.mutateAsync({ id: product.id, published });
+      await mutationSetPublished.mutateAsync({ id: product.id, published });
       message.success(translate('product', published ? 'published' : 'unpublished'));
     } catch (error) {
       message.error(getErrorMessage(error));
@@ -20,15 +22,14 @@ export function useProductActions() {
   };
 
   const confirmRemove = (product: TypeProduct, onRemoved?: () => void) =>
-    modal.confirm({
+    confirm({
       title: translate('product', 'delete_confirm', { name: product.name }),
       content: translate('product', 'delete_hint'),
       okText: translate('common', 'delete'),
-      okButtonProps: { danger: true },
-      cancelText: translate('common', 'cancel'),
+      danger: true,
       onOk: async () => {
         try {
-          await remove.mutateAsync(product);
+          await mutationDelete.mutateAsync(product);
           message.success(translate('product', 'deleted'));
           onRemoved?.();
         } catch (error) {
@@ -37,5 +38,9 @@ export function useProductActions() {
       },
     });
 
-  return { togglePublished, confirmRemove, publishingId: setPublished.isPending ? setPublished.variables.id : null };
+  return {
+    togglePublished,
+    confirmRemove,
+    publishingId: mutationSetPublished.isPending ? mutationSetPublished.variables.id : null,
+  };
 }

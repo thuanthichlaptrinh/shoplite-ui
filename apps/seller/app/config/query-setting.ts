@@ -6,10 +6,10 @@ export const QUERY_KEY = {
   getCategories: 'getCategories',
   getProductList: 'getProductList',
   getProductSummary: 'getProductSummary',
-  getProduct: 'getProduct',
+  getProductDetail: 'getProductDetail',
   getStockOverview: 'getStockOverview',
   getOrderList: 'getOrderList',
   getOrderSummary: 'getOrderSummary',
-  getOrder: 'getOrder',
+  getOrderDetail: 'getOrderDetail',
   getDashboard: 'getDashboard',
 } as const;

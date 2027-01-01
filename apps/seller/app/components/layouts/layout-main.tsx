@@ -1,14 +1,14 @@
 import { useLocale } from '@repo/shared';
-import { CompAppShell, CompGlobalSearch, CompLocaleSwitch } from '@repo/ui';
+import { CompAppShell, CompGlobalSearch, CompLocaleSwitch, CompButton } from '@repo/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Avatar, Button, Dropdown, Tooltip, type MenuProps } from 'antd';
+import { Alert, Avatar, Dropdown, Tooltip, type MenuProps } from 'antd';
 import { ChevronDown, ExternalLink, LogOut, Plus, Store } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { getNavigation } from '@/config/navigation';
 import { BUYER_URL } from '@/config/urls';
 import { requireSeller } from '@/lib/auth/require-seller';
-import { useOrderSummary } from '@/lib/hooks/use-order';
-import { useShop } from '@/lib/hooks/use-shop';
+import { useOrderSummary } from '@/lib/hooks/order/use-order-summary';
+import { useShop } from '@/lib/hooks/shop/use-shop';
 import { useSessionStore } from '@/lib/store/session-store';
 import { translate } from '@/locales/translate';
 
@@ -69,7 +69,7 @@ export default function LayoutMain() {
         <div className="flex shrink-0 items-center gap-3 text-sm sm:gap-5">
           <Tooltip title={translate('product', 'create')}>
             <Link to="/products/new" aria-label={translate('product', 'create')}>
-              <Button type="primary" shape="circle" tabIndex={-1} icon={<Plus className="size-5" />} />
+              <CompButton type="primary" shape="circle" tabIndex={-1} icon={<Plus className="size-5" />} />
             </Link>
           </Tooltip>
           <CompLocaleSwitch />

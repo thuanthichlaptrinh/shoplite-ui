@@ -1,5 +1,4 @@
-export const MAX_IMAGES = 9;
-export const MAX_IMAGE_MB = 5;
+import { MAX_IMAGE_MB } from '@/components/product/constants';
 const MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024;
 const HEADER_LENGTH = 12;
 

@@ -1,13 +1,12 @@
 import { ApiError } from '@repo/api';
 import { formatDateTime, formatPrice, useLocale } from '@repo/shared';
-import { CompCard, CompImage, CompPageHeader, CompStatus } from '@repo/ui';
+import { CompCard, CompImage, CompPageHeader, CompStatus, CompLoadError } from '@repo/ui';
 import { Alert, Spin, Steps, Timeline } from 'antd';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { CompOrderActions } from '@/components/order/comp-order-actions';
 import { ORDER_STATUS_TONE, ORDER_STEPS, orderStatusLabel } from '@/config/order-status';
-import { useOrder } from '@/lib/hooks/use-order';
+import { useOrderDetail } from '@/lib/hooks/order/use-order-detail';
 import { translate } from '@/locales/translate';
 import NotFoundPage from '@/routes/error/not-found';
 import type { TypeOrder, TypeOrderStatus } from '@/types/type-order';
@@ -17,7 +16,7 @@ const ONLINE_STEPS: readonly TypeOrderStatus[] = ['PENDING_PAYMENT', ...ORDER_ST
 
 export default function OrderDetailPage({ params }: Route.ComponentProps) {
   useLocale();
-  const query = useOrder(Number(params.id));
+  const query = useOrderDetail(Number(params.id));
 
   if (query.error instanceof ApiError && query.error.status === 404) {
     return <NotFoundPage />;

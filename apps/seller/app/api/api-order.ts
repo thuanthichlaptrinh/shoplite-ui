@@ -1,7 +1,5 @@
 import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
-import { buildDashboard } from '@/mocks/dashboard';
 import { changeOrder, countOrders, findOrder, listOrders } from '@/mocks/orders';
-import type { TypeDashboard } from '@/types/type-dashboard';
 import type { TypeOrder, TypeOrderAction, TypeOrderListParams, TypeOrderStatus } from '@/types/type-order';
 
 /** GET /seller/orders */
@@ -15,7 +13,7 @@ export async function apiGetOrderSummary(): Promise<TypeDataResponse<Record<Type
 }
 
 /** GET /seller/orders/{id} */
-export async function apiGetOrder(id: number): Promise<TypeDataResponse<TypeOrder>> {
+export async function apiGetOrderDetail(id: number): Promise<TypeDataResponse<TypeOrder>> {
   return { data: findOrder(id) };
 }
 
@@ -26,9 +24,4 @@ export async function apiChangeOrder(
   reason: string | null = null,
 ): Promise<TypeDataResponse<TypeOrder>> {
   return { data: changeOrder(id, action, reason) };
-}
-
-/** GET /seller/dashboard?days= */
-export async function apiGetDashboard(days: number): Promise<TypeDataResponse<TypeDashboard>> {
-  return { data: buildDashboard(days) };
 }

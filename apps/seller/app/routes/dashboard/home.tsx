@@ -10,14 +10,15 @@ import {
   CompTipBanner,
   type CountCard,
   type SalesMetric,
+  CompLoadError,
+  CompTable,
 } from '@repo/ui';
-import { Empty, Input, Segmented, Skeleton, Table } from 'antd';
+import { Empty, Input, Segmented, Skeleton } from 'antd';
 import { ClipboardCheck, Package, Search, TriangleAlert, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { columnProductPerformance } from '@/components/tables/columns/column-product-performance';
-import { useDashboard } from '@/lib/hooks/use-order';
+import { useDashboard } from '@/lib/hooks/dashboard/use-dashboard';
 import { translate } from '@/locales/translate';
 import type { TypeDashboard } from '@/types/type-dashboard';
 
@@ -202,13 +203,12 @@ function Performance({ products }: { products: TypeDashboard['products'] }) {
         />
       }
     >
-      <Table
-        rowKey="id"
+      <CompTable
         columns={columnProductPerformance()}
         dataSource={shown}
-        locale={{ emptyText: <Empty className="py-6" description={translate('dashboard', 'top_empty')} /> }}
-        scroll={{ x: 640 }}
-        pagination={{ pageSize: PERFORMANCE_PAGE_SIZE, hideOnSinglePage: true, showSizeChanger: false }}
+        emptyText={translate('dashboard', 'top_empty')}
+        minWidth={640}
+        rowsPerPage={PERFORMANCE_PAGE_SIZE}
       />
     </CompCard>
   );

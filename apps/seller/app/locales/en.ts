@@ -17,11 +17,8 @@ export const en: Translation<typeof vi> = {
     all: 'All',
     see_all: 'See all',
     actions: 'Actions',
-    load_failed: 'Could not load the data',
     empty: 'No data',
-    not_found: 'Page not found',
     back_home: 'Back to overview',
-    total: '{{count}} in total',
     sample_data: 'You are using sample data. Reloading the page undoes every change.',
   },
   nav: {
@@ -210,10 +207,6 @@ export const en: Translation<typeof vi> = {
     check_price: 'A price for every variation',
     save_draft: 'Save draft',
     save_publish: 'Save and publish',
-    leave_title: 'Discard unsaved changes?',
-    leave_text: 'What you typed will be lost.',
-    leave_ok: 'Discard',
-    leave_cancel: 'Stay',
   },
   order: {
     title: 'Orders',

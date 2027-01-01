@@ -1,19 +1,19 @@
-import { readOneOf, readPositive, updateSearch, useLocale } from '@repo/shared';
-import { CompCard, CompPageHeader } from '@repo/ui';
-import { Button, Empty, Input, Select, Table, Tabs } from 'antd';
+import { readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH } from '@repo/shared';
+import { CompCard, CompPageHeader, CompLoadError, CompButton, CompTable } from '@repo/ui';
+import { Input, Select, Tabs } from 'antd';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { CompStockOverview } from '@/components/product/comp-stock-overview';
 import { useProductActions } from '@/components/product/use-product-actions';
 import { columnProducts, columnVariants } from '@/components/tables/columns/column-product';
 import { PRODUCTS_PER_PAGE } from '@/config/query-setting';
-import { useCategories, useProductList, useProductSummary } from '@/lib/hooks/use-product';
+import { useCategories } from '@/lib/hooks/product/use-categories';
+import { useProductList } from '@/lib/hooks/product/use-product-list';
+import { useProductSummary } from '@/lib/hooks/product/use-product-summary';
 import { translate } from '@/locales/translate';
 import { PRODUCT_SORTS, PRODUCT_TABS, type TypeProduct, type TypeProductSort } from '@/types/type-product';
 
-const KEYWORD_MAX_LENGTH = 100;
 const getSortOptions = (): { value: TypeProductSort; label: string }[] => [
   { value: '-updated_at', label: translate('product', 'sort_updated') },
   { value: 'name', label: translate('product', 'sort_name') },
@@ -22,7 +22,7 @@ const getSortOptions = (): { value: TypeProductSort; label: string }[] => [
 ];
 
 const renderVariants = (product: TypeProduct) => (
-  <Table rowKey="id" size="small" pagination={false} columns={columnVariants()} dataSource={product.variants} />
+  <CompTable size="small" columns={columnVariants()} dataSource={product.variants} />
 );
 
 export default function ProductListPage() {
@@ -51,9 +51,9 @@ export default function ProductListPage() {
         title={translate('product', 'title')}
         actions={
           <Link to="/products/new">
-            <Button type="primary" tabIndex={-1} icon={<Plus className="size-4" />}>
+            <CompButton type="primary" tabIndex={-1} icon={<Plus className="size-4" />}>
               {translate('product', 'create')}
-            </Button>
+            </CompButton>
           </Link>
         }
       />
@@ -99,8 +99,7 @@ export default function ProductListPage() {
         {products.isError ? (
           <CompLoadError onRetry={products.refetch} />
         ) : (
-          <Table
-            rowKey="id"
+          <CompTable
             loading={products.isPending || products.isPlaceholderData}
             columns={columnProducts({
               categoryNames,
@@ -111,16 +110,9 @@ export default function ProductListPage() {
             })}
             dataSource={products.data?.data}
             expandable={{ expandedRowRender: renderVariants, rowExpandable: (product) => product.option_name !== '' }}
-            locale={{ emptyText: <Empty className="py-10" description={translate('product', 'empty')} /> }}
-            scroll={{ x: 960 }}
-            pagination={{
-              current: params.page,
-              pageSize: params.per_page,
-              total: products.data?.meta.total,
-              showSizeChanger: false,
-              showTotal: (count) => translate('common', 'total', { count }),
-              onChange: (page) => change({ page }),
-            }}
+            emptyText={translate('product', 'empty')}
+            minWidth={960}
+            paging={{ ...params, total: products.data?.meta.total, onChange: (page) => change({ page }) }}
           />
         )}
       </CompCard>

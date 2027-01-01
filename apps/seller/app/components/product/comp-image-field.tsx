@@ -1,10 +1,12 @@
-import { CompImage } from '@repo/ui';
-import { App, Button, Tooltip, Upload } from 'antd';
+import { cn } from '@repo/shared';
+import { CompImage, CompButton } from '@repo/ui';
+import { App, Tooltip, Upload } from 'antd';
 import { ImagePlus, Star, X } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { MAX_IMAGE_MB, MAX_IMAGES } from '@/components/product/constants';
 import { apiUploadImage } from '@/api/api-product';
 import { getErrorMessage } from '@/lib/errors';
-import { checkImageFile, MAX_IMAGE_MB, MAX_IMAGES } from '@/lib/image-file';
+import { checkImageFile } from '@/lib/image-file';
 import { translate } from '@/locales/translate';
 
 type CompImageFieldProps = {
@@ -50,7 +52,7 @@ export function CompImageField({ id, value = [], onChange }: CompImageFieldProps
   return (
     <div id={id} className="flex flex-wrap gap-3">
       {value.map((url, index) => (
-        <div key={url} className={`group relative overflow-hidden border-(--app-border) ${TILE}`}>
+        <div key={url} className={cn('group relative overflow-hidden border-(--app-border)', TILE)}>
           <CompImage src={url} alt="" className="size-full object-cover" />
           {index === 0 ? (
             <span className="absolute inset-x-0 bottom-0 bg-black/55 py-0.5 text-center text-xs text-(--app-on-primary)">
@@ -58,7 +60,7 @@ export function CompImageField({ id, value = [], onChange }: CompImageFieldProps
             </span>
           ) : (
             <Tooltip title={translate('product', 'image_set_cover')}>
-              <Button
+              <CompButton
                 size="small"
                 className="absolute! bottom-1 left-1"
                 aria-label={translate('product', 'image_set_cover')}
@@ -67,7 +69,7 @@ export function CompImageField({ id, value = [], onChange }: CompImageFieldProps
               />
             </Tooltip>
           )}
-          <Button
+          <CompButton
             size="small"
             className="absolute! top-1 right-1"
             aria-label={translate('product', 'image_remove', { number: index + 1 })}
@@ -94,7 +96,10 @@ export function CompImageField({ id, value = [], onChange }: CompImageFieldProps
           <button
             type="button"
             disabled={uploading}
-            className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 border-dashed border-(--app-primary) text-sm text-(--app-primary) hover:bg-(--app-primary-soft) disabled:opacity-50 ${TILE}`}
+            className={cn(
+              'flex cursor-pointer flex-col items-center justify-center gap-1.5 border-dashed border-(--app-primary) text-sm text-(--app-primary) hover:bg-(--app-primary-soft) disabled:opacity-50',
+              TILE,
+            )}
           >
             <ImagePlus className="size-6" />
             {translate('product', 'image_add')}

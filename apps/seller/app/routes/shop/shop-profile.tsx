@@ -1,12 +1,11 @@
 import { formatDate, useLocale } from '@repo/shared';
-import { CompCard, CompPageHeader, CompStatus } from '@repo/ui';
+import { CompCard, CompPageHeader, CompStatus, CompLoadError } from '@repo/ui';
 import { Avatar, Spin } from 'antd';
 import { MapPin, Store } from 'lucide-react';
 import { useState } from 'react';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { CompShopForm } from '@/components/shop/comp-shop-form';
-import { useProductSummary } from '@/lib/hooks/use-product';
-import { useShop } from '@/lib/hooks/use-shop';
+import { useProductSummary } from '@/lib/hooks/product/use-product-summary';
+import { useShop } from '@/lib/hooks/shop/use-shop';
 import { translate } from '@/locales/translate';
 import type { TypeShop, TypeShopPayload } from '@/types/type-shop';
 

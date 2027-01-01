@@ -1,6 +1,6 @@
 import { useLocale } from '@repo/shared';
-import { CompLocaleSwitch, CompLogo } from '@repo/ui';
-import { Alert, Button, Divider, Form, Input } from 'antd';
+import { CompLocaleSwitch, CompLogo, CompButton } from '@repo/ui';
+import { Alert, Divider, Form, Input } from 'antd';
 import { BarChart3, ClipboardCheck, PackagePlus, Store, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { redirect, useNavigate } from 'react-router';
@@ -90,9 +90,9 @@ export default function LoginPage() {
             {showNotReady ? (
               <Alert className="mb-4" showIcon type="info" title={translate('login', 'not_ready')} />
             ) : null}
-            <Button block size="large" type="primary" htmlType="submit">
+            <CompButton block size="large" type="primary" htmlType="submit">
               {translate('login', 'submit')}
-            </Button>
+            </CompButton>
           </Form>
           <Divider plain>{translate('login', 'or_sample')}</Divider>
           <div className="flex flex-col gap-3">

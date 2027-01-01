@@ -1,17 +1,16 @@
-import { readOneOf, readPositive, updateSearch, useLocale } from '@repo/shared';
-import { CompCard, CompPageHeader } from '@repo/ui';
-import { Button, DatePicker, Empty, Input, Table, Tabs } from 'antd';
+import { readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH } from '@repo/shared';
+import { CompCard, CompPageHeader, CompLoadError, CompButton, CompTable } from '@repo/ui';
+import { DatePicker, Input, Tabs } from 'antd';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { columnOrders } from '@/components/tables/columns/column-order';
 import { orderStatusLabel } from '@/config/order-status';
 import { ORDERS_PER_PAGE } from '@/config/query-setting';
-import { useOrderList, useOrderSummary } from '@/lib/hooks/use-order';
+import { useOrderList } from '@/lib/hooks/order/use-order-list';
+import { useOrderSummary } from '@/lib/hooks/order/use-order-summary';
 import { translate } from '@/locales/translate';
 import { ORDER_STATUSES } from '@/types/type-order';
 
-const KEYWORD_MAX_LENGTH = 100;
 const ALL = 'all';
 const API_DATE = 'YYYY-MM-DD';
 
@@ -71,30 +70,22 @@ export default function OrderListPage() {
             onChange={(range) => change({ from: range?.[0]?.format(API_DATE), to: range?.[1]?.format(API_DATE) })}
           />
           {hasFilter ? (
-            <Button onClick={() => change({ keyword: undefined, from: undefined, to: undefined })}>
+            <CompButton onClick={() => change({ keyword: undefined, from: undefined, to: undefined })}>
               {translate('common', 'reset')}
-            </Button>
+            </CompButton>
           ) : null}
         </div>
         {orders.isError ? (
           <CompLoadError onRetry={orders.refetch} />
         ) : (
-          <Table
-            rowKey="id"
+          <CompTable
             // While another tab loads its predecessor stays visible, covered so it cannot be clicked by mistake.
             loading={orders.isPending || orders.isPlaceholderData}
             columns={columnOrders()}
             dataSource={orders.data?.data}
-            locale={{ emptyText: <Empty className="py-10" description={translate('order', 'empty')} /> }}
-            scroll={{ x: 960 }}
-            pagination={{
-              current: params.page,
-              pageSize: params.per_page,
-              total: orders.data?.meta.total,
-              showSizeChanger: false,
-              showTotal: (count) => translate('common', 'total', { count }),
-              onChange: (page) => change({ page }),
-            }}
+            emptyText={translate('order', 'empty')}
+            minWidth={960}
+            paging={{ ...params, total: orders.data?.meta.total, onChange: (page) => change({ page }) }}
           />
         )}
       </CompCard>

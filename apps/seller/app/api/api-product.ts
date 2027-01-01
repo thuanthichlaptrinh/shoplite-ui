@@ -40,7 +40,7 @@ export async function apiGetStockOverview(): Promise<TypeDataResponse<TypeStockO
 }
 
 /** GET /seller/products/{id} */
-export async function apiGetProduct(id: number): Promise<TypeDataResponse<TypeProduct>> {
+export async function apiGetProductDetail(id: number): Promise<TypeDataResponse<TypeProduct>> {
   return { data: findProduct(id) };
 }
 

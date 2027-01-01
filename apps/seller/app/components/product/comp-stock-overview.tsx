@@ -1,7 +1,7 @@
 import { formatPrice } from '@repo/shared';
 import { CompOverviewStrip } from '@repo/ui';
 import { Wallet } from 'lucide-react';
-import { useStockOverview } from '@/lib/hooks/use-product';
+import { useStockOverview } from '@/lib/hooks/product/use-stock-overview';
 import { translate } from '@/locales/translate';
 
 /** Value of the goods in stock, and how many published products are fine, running low or sold out. */

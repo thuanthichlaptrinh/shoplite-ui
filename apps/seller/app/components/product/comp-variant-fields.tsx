@@ -1,14 +1,18 @@
-import { formatNumber } from '@repo/shared';
-import { Button, Form, Input, InputNumber, Switch, Tooltip, type FormInstance, type InputNumberProps } from 'antd';
+import { CompButton } from '@repo/ui';
+import { formatNumber, cn } from '@repo/shared';
+import { Form, Input, InputNumber, Switch, Tooltip, type FormInstance, type InputNumberProps } from 'antd';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { EMPTY_VARIANT, isRepeated, MAX_VARIANTS, type TypeProductValues } from '@/lib/product-form';
+import {
+  MAX_PRICE,
+  MAX_STOCK,
+  VARIANT_NAME_MAX_LENGTH,
+  SKU_MAX_LENGTH,
+  MAX_VARIANTS,
+} from '@/components/product/constants';
+import { EMPTY_VARIANT, isRepeated, type TypeProductValues } from '@/lib/product-form';
 import { translate, translateError } from '@/locales/translate';
 
-const MAX_PRICE = 1_000_000_000;
-const MAX_STOCK = 1_000_000;
-const NAME_MAX_LENGTH = 50;
-const SKU_MAX_LENGTH = 50;
 const GRID = 'md:grid md:grid-cols-[1.3fr_1.2fr_1.1fr_0.8fr_4rem_2.5rem] md:items-start md:gap-3';
 
 const NUMBER_PROPS: InputNumberProps<number> = {
@@ -82,7 +86,7 @@ function VariantTable({ form, soldIds }: CompVariantFieldsProps) {
         className="max-w-sm"
         rules={[{ ...required, whitespace: true }]}
       >
-        <Input maxLength={NAME_MAX_LENGTH} placeholder={translate('product', 'option_placeholder')} />
+        <Input maxLength={VARIANT_NAME_MAX_LENGTH} placeholder={translate('product', 'option_placeholder')} />
       </Form.Item>
       <div className="mb-4 flex flex-wrap items-end gap-3 rounded-md bg-(--app-bg-subtle) p-4">
         <p className="w-full text-sm text-(--app-text-muted)">{translate('product', 'apply_hint')}</p>
@@ -107,11 +111,11 @@ function VariantTable({ form, soldIds }: CompVariantFieldsProps) {
             onChange={(stock) => setBulk({ ...bulk, stock })}
           />
         </div>
-        <Button disabled={bulk.price === null && bulk.stock === null} onClick={applyToAll}>
+        <CompButton disabled={bulk.price === null && bulk.stock === null} onClick={applyToAll}>
           {translate('product', 'apply_all')}
-        </Button>
+        </CompButton>
       </div>
-      <div className={`hidden pb-2 text-sm text-(--app-text-muted) ${GRID}`}>
+      <div className={cn('hidden pb-2 text-sm text-(--app-text-muted)', GRID)}>
         <span>{translate('product', 'variant_name')}</span>
         <span>{translate('product', 'sku')}</span>
         <span>{translate('product', 'price')}</span>
@@ -128,14 +132,14 @@ function VariantTable({ form, soldIds }: CompVariantFieldsProps) {
               return (
                 <div
                   key={row.key}
-                  className={`mb-3 rounded-md border border-(--app-border) p-3 md:mb-0 md:border-none md:p-0 ${GRID}`}
+                  className={cn('mb-3 rounded-md border border-(--app-border) p-3 md:mb-0 md:border-none md:p-0', GRID)}
                 >
                   <Form.Item
                     name={[row.name, 'name']}
                     rules={[{ ...required, whitespace: true }, uniqueRule(row.name, 'name')]}
                   >
                     <Input
-                      maxLength={NAME_MAX_LENGTH}
+                      maxLength={VARIANT_NAME_MAX_LENGTH}
                       aria-label={label('variant_name')}
                       placeholder={translate('product', 'variant_placeholder')}
                     />
@@ -168,7 +172,7 @@ function VariantTable({ form, soldIds }: CompVariantFieldsProps) {
                     <Switch size="small" aria-label={label('active')} />
                   </Form.Item>
                   <Tooltip title={isSold ? translate('product', 'variant_sold') : null}>
-                    <Button
+                    <CompButton
                       type="text"
                       aria-label={translate('product', 'remove_variant', { number: index + 1 })}
                       icon={<Trash2 className="size-4" />}
@@ -179,7 +183,7 @@ function VariantTable({ form, soldIds }: CompVariantFieldsProps) {
                 </div>
               );
             })}
-            <Button
+            <CompButton
               block
               type="dashed"
               icon={<Plus className="size-4" />}
@@ -187,7 +191,7 @@ function VariantTable({ form, soldIds }: CompVariantFieldsProps) {
               onClick={() => add(EMPTY_VARIANT)}
             >
               {translate('product', 'add_variant', { count: rows.length, max: MAX_VARIANTS })}
-            </Button>
+            </CompButton>
           </>
         )}
       </Form.List>
