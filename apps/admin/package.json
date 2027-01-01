@@ -1,0 +1,35 @@
+{
+  "name": "@app/admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "react-router dev --port 5274",
+    "build": "react-router build",
+    "typecheck": "react-router typegen && tsc"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.3.2",
+    "@react-router/node": "8.5.5",
+    "@repo/api": "workspace:*",
+    "@repo/shared": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "@tanstack/react-query": "^5.108.6",
+    "antd": "^6.5.0",
+    "dayjs": "^1.11.21",
+    "isbot": "^5.1.36",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "8.5.5",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@react-router/dev": "8.5.5",
+    "@tailwindcss/vite": "^4.3.2",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.1.0"
+  }
+}

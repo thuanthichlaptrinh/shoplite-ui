@@ -1,0 +1,6 @@
+node_modules/
+build/
+.react-router/
+.turbo/
+*.local
+.DS_Store
