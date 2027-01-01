@@ -6,7 +6,12 @@ import type { TypeCategory, TypeCategoryPayload } from '@/types/type-category';
 export function useMutationCategory() {
   const queryClient = useQueryClient();
   // Also after an error: a 404 or 409 means the list on screen is out of date.
-  const onSettled = () => queryClient.invalidateQueries({ queryKey: [QUERY_KEY.getCategoryList] });
+  const onSettled = () =>
+    Promise.all(
+      [QUERY_KEY.getCategoryList, QUERY_KEY.getDashboard].map((key) =>
+        queryClient.invalidateQueries({ queryKey: [key] }),
+      ),
+    );
 
   const mutationSave = useMutation({
     // `editing` is the record the form was opened with. Its lock_version must be sent, not a refetched one,

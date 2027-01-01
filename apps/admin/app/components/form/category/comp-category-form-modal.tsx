@@ -1,9 +1,9 @@
 import { slugify } from '@repo/shared';
+import { useRevalidateOnLocale } from '@repo/ui';
 import { App, Form, Input, Modal, Select } from 'antd';
 import { useState } from 'react';
 import { MAX_PER_PAGE } from '@/config/query-setting';
-import { applyFormError } from '@/lib/apply-form-error';
-import { getErrorMessage } from '@/lib/get-error-message';
+import { applyFormError, getErrorMessage } from '@/lib/errors';
 import { useCategoryList } from '@/lib/hooks/category/use-category-list';
 import { useMutationCategory } from '@/lib/hooks/category/use-mutation-category';
 import { translate, translateError } from '@/locales/translate';
@@ -25,6 +25,7 @@ export function CompCategoryFormModal({ editing, onClose }: Props) {
   const [form] = Form.useForm<TypeCategoryPayload>();
   const [parentKeyword, setParentKeyword] = useState('');
   const { mutationSave } = useMutationCategory();
+  useRevalidateOnLocale(form);
   const parents = useCategoryList({ page: 1, per_page: MAX_PER_PAGE, keyword: parentKeyword || undefined });
 
   const parentOptions = (parents.data?.data ?? [])

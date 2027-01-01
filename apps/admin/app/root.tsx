@@ -1,24 +1,30 @@
+import { useLocale } from '@repo/shared';
+import { AntdProvider, FONT_PRELOADS, QueryProvider } from '@repo/ui';
 import { Button, Result, Spin } from 'antd';
 import type { ReactNode } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import './app.css';
-import { AntdProvider } from '@/lib/providers/antd-provider';
-import { QueryProvider } from '@/lib/providers/query-provider';
+import { antdTheme } from '@/config/antd-config';
 import { translate, translateError } from '@/locales/translate';
 
 export function Layout({ children }: { children: ReactNode }) {
+  const locale = useLocale();
+
   return (
-    <html lang="vi">
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{translate('common', 'app_name')}</title>
+        <title suppressHydrationWarning>{translate('common', 'app_name')}</title>
+        {FONT_PRELOADS.map((href) => (
+          <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
         <Meta />
         <Links />
       </head>
       <body className="min-h-dvh bg-(--app-bg-body)">
         <QueryProvider>
-          <AntdProvider>{children}</AntdProvider>
+          <AntdProvider theme={antdTheme}>{children}</AntdProvider>
         </QueryProvider>
         <ScrollRestoration />
         <Scripts />

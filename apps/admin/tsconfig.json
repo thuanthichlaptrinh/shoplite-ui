@@ -2,7 +2,7 @@
   "include": ["**/*", ".react-router/types/**/*", "../../packages/*/src/**/*", "../../packages/*/tests/**/*"],
   "exclude": ["node_modules", "build"],
   "compilerOptions": {
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
     "types": ["node", "vite/client"],
     "target": "ES2022",
     "module": "ES2022",
