@@ -1,20 +1,19 @@
-import { CompCard, useRevalidateOnLocale } from '@repo/ui';
-import { Alert, App, Button, Form, Input } from 'antd';
+import { CompCard, useRevalidateOnLocale, CompLeaveGuard, CompButton, useConfirm } from '@repo/ui';
+import { Alert, Form, Input } from 'antd';
 import { useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { CompLeaveGuard } from '@/components/common/comp-leave-guard';
+import {
+  ROLE_NAME_MAX_LENGTH,
+  ROLE_CODE_MAX_LENGTH,
+  ROLE_DESCRIPTION_MAX_LENGTH,
+  ROLE_CODE_PATTERN,
+} from '@/components/form/role/constants';
 import { CompPermissionField } from '@/components/form/role/comp-permission-field';
 import { useCan } from '@/lib/auth/use-session';
-import { applyFormError, getErrorMessage } from '@/lib/errors';
-import { useRoleMutations } from '@/lib/hooks/role/use-role';
-import { ROLE_CODE_PATTERN, toRoleCode } from '@/lib/role-code';
+import { useMutationRole } from '@/lib/hooks/role/use-mutation-role';
+import { toRoleCode } from '@/lib/role-code';
 import { translate, translateError } from '@/locales/translate';
 import type { TypePermissionGroup, TypeRole, TypeRolePayload } from '@/types/type-role';
-
-const FIELDS = ['name', 'code', 'description', 'permissions'] as const;
-const NAME_MAX_LENGTH = 100;
-const CODE_MAX_LENGTH = 50;
-const DESCRIPTION_MAX_LENGTH = 300;
 
 type RoleValues = TypeRolePayload & { code: string };
 
@@ -26,12 +25,12 @@ type Props = {
 
 /** Mount it with the loaded role: the form reads it once. */
 export function CompRoleForm({ editing, groups }: Props) {
-  const { message, modal } = App.useApp();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const can = useCan();
   const [form] = Form.useForm<RoleValues>();
   const permissions = Form.useWatch('permissions', form) ?? [];
-  const { save } = useRoleMutations();
+  const { mutationCreate, mutationUpdate } = useMutationRole(form);
   const dirty = useRef(false);
   const isDirty = useCallback(() => dirty.current, []);
   useRevalidateOnLocale(form);
@@ -39,32 +38,28 @@ export function CompRoleForm({ editing, groups }: Props) {
   const isLocked = !can('role.manage') || (editing?.is_system ?? false);
   const required = { required: true, whitespace: true, message: translateError('validation.required') };
 
-  const submit = async ({ code, ...payload }: RoleValues) => {
-    try {
-      await save.mutateAsync({ editing, code, payload: { ...payload, description: payload.description ?? '' } });
-      dirty.current = false;
-      message.success(translate('role', editing ? 'saved' : 'created'));
-      navigate('/roles');
-    } catch (error) {
-      if (!applyFormError(form, error, FIELDS)) {
-        message.error(getErrorMessage(error));
-      }
-    }
+  const submit = async ({ code, ...values }: RoleValues) => {
+    const payload = { ...values, description: values.description ?? '' };
+    await (editing
+      ? mutationUpdate.mutateAsync({ id: editing.id, payload: { ...payload, lock_version: editing.lock_version } })
+      : mutationCreate.mutateAsync({ payload: { ...payload, code } }));
+    dirty.current = false;
+    navigate('/roles');
   };
 
   const handleFinish = (values: RoleValues) => {
     // Changes what other people may do from one moment to the next, so say how many.
     if (editing && editing.user_count > 0) {
-      modal.confirm({
+      confirm({
         title: translate('role', 'save_confirm'),
         content: translate('role', 'save_hint', { count: editing.user_count }),
         okText: translate('common', 'save'),
-        cancelText: translate('common', 'cancel'),
         onOk: () => submit(values),
       });
       return;
     }
-    void submit(values);
+    // A failure is reported by the hook, and the form stays open.
+    submit(values).catch(() => undefined);
   };
 
   return (
@@ -84,7 +79,7 @@ export function CompRoleForm({ editing, groups }: Props) {
           <div className="grid gap-x-5 md:grid-cols-2">
             <Form.Item name="name" label={translate('role', 'name')} rules={[required]}>
               <Input
-                maxLength={NAME_MAX_LENGTH}
+                maxLength={ROLE_NAME_MAX_LENGTH}
                 onChange={(event) => {
                   if (!editing && !form.isFieldTouched('code')) {
                     form.setFieldValue('code', toRoleCode(event.target.value));
@@ -98,11 +93,11 @@ export function CompRoleForm({ editing, groups }: Props) {
               extra={translate('role', 'code_hint')}
               rules={[required, { pattern: ROLE_CODE_PATTERN, message: translateError('validation.role_code') }]}
             >
-              <Input maxLength={CODE_MAX_LENGTH} disabled={isLocked || editing !== null} />
+              <Input maxLength={ROLE_CODE_MAX_LENGTH} disabled={isLocked || editing !== null} />
             </Form.Item>
           </div>
           <Form.Item className="mb-0!" name="description" label={translate('role', 'description')}>
-            <Input maxLength={DESCRIPTION_MAX_LENGTH} />
+            <Input maxLength={ROLE_DESCRIPTION_MAX_LENGTH} />
           </Form.Item>
         </CompCard>
         <CompCard
@@ -123,13 +118,16 @@ export function CompRoleForm({ editing, groups }: Props) {
         </CompCard>
         <CompLeaveGuard isDirty={isDirty} />
         <div className="sticky bottom-0 z-10 flex justify-end gap-2 border-t border-(--app-border) bg-(--app-bg-card) py-4">
-          <Button disabled={save.isPending} onClick={() => navigate('/roles')}>
+          <CompButton
+            disabled={mutationCreate.isPending || mutationUpdate.isPending}
+            onClick={() => navigate('/roles')}
+          >
             {translate('common', isLocked ? 'close' : 'cancel')}
-          </Button>
+          </CompButton>
           {isLocked ? null : (
-            <Button type="primary" htmlType="submit" loading={save.isPending}>
+            <CompButton type="primary" htmlType="submit" loading={mutationCreate.isPending || mutationUpdate.isPending}>
               {translate('common', 'save')}
-            </Button>
+            </CompButton>
           )}
         </div>
       </div>

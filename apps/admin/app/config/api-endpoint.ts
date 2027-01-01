@@ -3,6 +3,12 @@ export const API_ENDPOINT = {
     list: '/api/v1/admin/categories',
     detail: (id: number) => `/api/v1/admin/categories/${id}`,
   },
+  /** Open to everyone, and the only one that returns the whole tree. */
+  categoryTree: '/api/v1/buyer/categories',
+  products: {
+    list: '/api/v1/admin/products',
+    detail: (id: number) => `/api/v1/admin/products/${id}`,
+  },
   users: {
     list: '/api/v1/admin/users',
     detail: (id: number) => `/api/v1/admin/users/${id}`,

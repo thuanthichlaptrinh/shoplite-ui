@@ -1,10 +1,9 @@
 import { ApiError } from '@repo/api';
 import { formatDateTime, useLocale } from '@repo/shared';
-import { CompCard, CompPageHeader } from '@repo/ui';
-import { Button, Spin, Timeline } from 'antd';
+import { CompCard, CompPageHeader, CompLoadError, CompButton } from '@repo/ui';
+import { Spin, Timeline } from 'antd';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { CompAssignRolesModal } from '@/components/form/user/comp-assign-roles-modal';
 import { CompLockUserModal } from '@/components/form/user/comp-lock-user-modal';
 import { CompTemporaryPasswordModal } from '@/components/form/user/comp-temporary-password-modal';
@@ -12,7 +11,7 @@ import { CompUserFormModal } from '@/components/form/user/comp-user-form-modal';
 import { useUserActions } from '@/components/form/user/use-user-actions';
 import { CompUserRoles, CompUserStatus } from '@/components/tables/columns/column-user';
 import { useCan, useSession } from '@/lib/auth/use-session';
-import { useUser } from '@/lib/hooks/user/use-user';
+import { useUserDetail } from '@/lib/hooks/user/use-user-detail';
 import { translate } from '@/locales/translate';
 import NotFoundPage from '@/routes/error/not-found';
 import { isStaffRole, type TypeUserDetail } from '@/types/type-user';
@@ -20,7 +19,7 @@ import type { Route } from './+types/user-detail';
 
 export default function UserDetailPage({ params }: Route.ComponentProps) {
   useLocale();
-  const user = useUser(Number(params.id));
+  const user = useUserDetail(Number(params.id));
 
   if (user.error instanceof ApiError && [400, 404].includes(user.error.status)) {
     return <NotFoundPage />;
@@ -56,12 +55,12 @@ function UserDetail({ user }: { user: TypeUserDetail }) {
         actions={
           canManage && !isSelf ? (
             <div className="flex gap-2">
-              <Button danger={isActive} onClick={() => (isActive ? setOpen('lock') : void unlock(user))}>
+              <CompButton danger={isActive} onClick={() => (isActive ? setOpen('lock') : void unlock(user))}>
                 {translate('user', isActive ? 'lock' : 'unlock')}
-              </Button>
-              <Button danger onClick={() => confirmDelete(user, () => navigate('/users', { replace: true }))}>
+              </CompButton>
+              <CompButton danger onClick={() => confirmDelete(user, () => navigate('/users', { replace: true }))}>
                 {translate('common', 'delete')}
-              </Button>
+              </CompButton>
             </div>
           ) : null
         }
@@ -71,7 +70,9 @@ function UserDetail({ user }: { user: TypeUserDetail }) {
           <CompCard
             title={translate('user', 'column_user')}
             extra={
-              canManage ? <Button onClick={() => setOpen('edit')}>{translate('common', 'edit')}</Button> : undefined
+              canManage ? (
+                <CompButton onClick={() => setOpen('edit')}>{translate('common', 'edit')}</CompButton>
+              ) : undefined
             }
           >
             <dl className="flex flex-col gap-3">
@@ -88,7 +89,7 @@ function UserDetail({ user }: { user: TypeUserDetail }) {
             title={translate('user', 'column_roles')}
             extra={
               can('user.assign_role') && !isSelf ? (
-                <Button onClick={() => setOpen('roles')}>{translate('user', 'change_roles')}</Button>
+                <CompButton onClick={() => setOpen('roles')}>{translate('user', 'change_roles')}</CompButton>
               ) : undefined
             }
           >
@@ -101,9 +102,9 @@ function UserDetail({ user }: { user: TypeUserDetail }) {
             </dl>
             {canManage ? (
               <div className="flex flex-wrap gap-2 pt-4">
-                <Button onClick={() => confirmRevoke(user)}>{translate('user', 'revoke')}</Button>
+                <CompButton onClick={() => confirmRevoke(user)}>{translate('user', 'revoke')}</CompButton>
                 {user.roles.some(isStaffRole) && !isSelf ? (
-                  <Button onClick={() => confirmReset(user, setPassword)}>{translate('user', 'reset')}</Button>
+                  <CompButton onClick={() => confirmReset(user, setPassword)}>{translate('user', 'reset')}</CompButton>
                 ) : null}
               </div>
             ) : null}

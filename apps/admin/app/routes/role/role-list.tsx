@@ -1,38 +1,28 @@
 import { useLocale } from '@repo/shared';
-import { CompCard, CompPageHeader } from '@repo/ui';
-import { App, Button, Table } from 'antd';
+import { CompCard, CompPageHeader, CompLoadError, CompButton, CompTable, useConfirm } from '@repo/ui';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { columnRoles } from '@/components/tables/columns/column-role';
 import { useCan } from '@/lib/auth/use-session';
-import { getErrorMessage } from '@/lib/errors';
-import { useRoleList, useRoleMutations } from '@/lib/hooks/role/use-role';
+import { useMutationRole } from '@/lib/hooks/role/use-mutation-role';
+import { useRoleList } from '@/lib/hooks/role/use-role-list';
 import { translate } from '@/locales/translate';
 import type { TypeRole } from '@/types/type-role';
 
 export default function RoleListPage() {
   useLocale();
-  const { message, modal } = App.useApp();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const can = useCan();
   const roles = useRoleList();
-  const { remove } = useRoleMutations();
+  const { mutationDelete } = useMutationRole();
 
   const handleDelete = (role: TypeRole) => {
-    modal.confirm({
+    confirm({
       title: translate('role', 'delete_confirm', { name: role.name }),
       okText: translate('common', 'delete'),
-      okButtonProps: { danger: true },
-      cancelText: translate('common', 'cancel'),
-      onOk: async () => {
-        try {
-          await remove.mutateAsync(role);
-          message.success(translate('role', 'deleted'));
-        } catch (error) {
-          message.error(getErrorMessage(error));
-        }
-      },
+      danger: true,
+      onOk: () => mutationDelete.mutateAsync(role),
     });
   };
 
@@ -42,9 +32,9 @@ export default function RoleListPage() {
         title={translate('role', 'title')}
         actions={
           can('role.manage') ? (
-            <Button type="primary" icon={<Plus className="size-4" />} onClick={() => navigate('/roles/new')}>
+            <CompButton type="primary" icon={<Plus className="size-4" />} onClick={() => navigate('/roles/new')}>
               {translate('role', 'create')}
-            </Button>
+            </CompButton>
           ) : null
         }
       />
@@ -52,8 +42,7 @@ export default function RoleListPage() {
         {roles.isError ? (
           <CompLoadError onRetry={roles.refetch} />
         ) : (
-          <Table
-            rowKey="id"
+          <CompTable
             loading={roles.isPending}
             columns={columnRoles({
               canManage: can('role.manage'),
@@ -62,8 +51,7 @@ export default function RoleListPage() {
               onDelete: handleDelete,
             })}
             dataSource={roles.data?.data}
-            scroll={{ x: 860 }}
-            pagination={false}
+            minWidth={860}
           />
         )}
       </CompCard>

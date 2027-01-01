@@ -3,26 +3,39 @@ export type TypeProductTab = (typeof PRODUCT_TABS)[number];
 
 export type TypeProduct = {
   id: number;
-  name: string;
-  image_url: string | null;
   category_id: number;
   category_name: string;
-  shop_id: number;
-  shop_name: string;
-  /** Lowest price among the variants. */
+  name: string;
+  slug: string;
   price: number;
   stock: number;
-  sold_count: number;
-  is_hidden: boolean;
+  lock_version: number;
+  created_at: string;
   updated_at: string;
+
+  // From phase 3 and 4 on. Only the sample data has them.
+  image_url?: string | null;
+  shop_id?: number;
+  shop_name?: string;
+  sold_count?: number;
+  is_hidden?: boolean;
 };
+
+export type TypeProductDetail = TypeProduct & { description: string | null };
+
+export type TypeProductPayload = Pick<
+  TypeProductDetail,
+  'category_id' | 'name' | 'slug' | 'description' | 'price' | 'stock'
+>;
 
 export type TypeProductListParams = {
   page: number;
   per_page: number;
-  tab: TypeProductTab;
   keyword?: string;
+  /** Includes the categories below it. */
   category_id?: number;
+  // Phase 3.
+  tab?: TypeProductTab;
   shop_id?: number;
 };
 

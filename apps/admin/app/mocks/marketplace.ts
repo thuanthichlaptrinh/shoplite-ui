@@ -1,11 +1,12 @@
 import { ApiError } from '@repo/api';
-import { MOCK_CATEGORIES, mockImages } from '@repo/mocks';
-import { getLocale } from '@repo/shared';
+import { mockImages } from '@repo/mocks';
+import { slugify } from '@repo/shared';
 import dayjs from 'dayjs';
 import type { TypeDashboard, TypePeriodTotals } from '@/types/type-dashboard';
-import type { TypeProduct, TypeProductListParams, TypeProductSummary } from '@/types/type-product';
+import type { TypeProductApi } from '@/api/api-product';
+import type { TypeProduct, TypeProductDetail, TypeProductPayload, TypeProductSummary } from '@/types/type-product';
 import type { TypeShop, TypeShopListParams, TypeShopStatus, TypeShopSummary } from '@/types/type-shop';
-import { countCategories } from './categories';
+import { countCategories, findBranchIds, findCategoryName } from './categories';
 
 // Stands in for the shop, product and dashboard APIs of the admin (M3, M4). Reloading the page puts everything back.
 
@@ -160,11 +161,17 @@ const PRODUCT_SEEDS: [string, string, number, number, number, boolean?][] = [
   ['radio', 'Radio cổ điển có loa Bluetooth', 4, 14, 450000, true],
 ];
 
-type StoredProduct = Omit<TypeProduct, 'category_name' | 'shop_name'>;
+type StoredProduct = Omit<TypeProductDetail, 'category_name' | 'shop_name'>;
 
 let products: StoredProduct[] = PRODUCT_SEEDS.map(([picture, name, category_id, shop_id, price, hidden], index) => ({
   id: index + 1,
   name,
+  slug: slugify(name),
+  description: `${name}.`,
+  lock_version: 0,
+  created_at: dayjs()
+    .subtract(60 + index, 'day')
+    .toISOString(),
   image_url: mockImages(picture)[0] ?? null,
   category_id,
   shop_id,
@@ -177,25 +184,98 @@ let products: StoredProduct[] = PRODUCT_SEEDS.map(([picture, name, category_id, 
     .toISOString(),
 }));
 
-const toProduct = (product: StoredProduct): TypeProduct => ({
+let nextProductId = products.length + 1;
+
+export const hasProducts = (categoryId: number): boolean =>
+  products.some((product) => product.category_id === categoryId);
+
+const toDetail = (product: StoredProduct): TypeProductDetail => ({
   ...product,
-  category_name: MOCK_CATEGORIES.find((category) => category.id === product.category_id)?.name[getLocale()] ?? '',
-  shop_name: shops.find((shop) => shop.id === product.shop_id)?.name ?? '',
+  category_name: findCategoryName(product.category_id) ?? '',
+  shop_name: shops.find((shop) => shop.id === product.shop_id)?.name,
 });
 
-export function listProducts({ page, per_page, tab, keyword, category_id, shop_id }: TypeProductListParams) {
-  const needle = keyword?.toLowerCase();
-  const found = products
-    .map(toProduct)
-    .filter(
-      (product) =>
-        (tab === 'all' || product.is_hidden === (tab === 'hidden')) &&
-        (category_id === undefined || product.category_id === category_id) &&
-        (shop_id === undefined || product.shop_id === shop_id) &&
-        (!needle || product.name.toLowerCase().includes(needle) || product.shop_name.toLowerCase().includes(needle)),
-    );
-  return paginate(found, page, per_page);
+const toProduct: (product: StoredProduct) => TypeProduct = toDetail;
+
+const invalid = (field: string, message_key: string) =>
+  new ApiError(422, message_key.startsWith('business') ? 'BUSINESS_RULE_CONFLICT' : 'VALIDATION_FAILED', [
+    { field, rule: message_key.split('.')[1]!, message_key, params: {} },
+  ]);
+
+function findProduct(id: number, lockVersion?: number): StoredProduct {
+  const product = products.find((item) => item.id === id);
+  if (!product) {
+    throw notFound();
+  }
+  if (lockVersion !== undefined && product.lock_version !== lockVersion) {
+    throw new ApiError(409, 'DB_OPTIMISTIC_LOCK_FAILED', [
+      { field: 'lock_version', rule: 'optimistic_lock', message_key: 'optimistic_lock', params: {} },
+    ]);
+  }
+  return product;
 }
+
+function assertProduct({ category_id, slug }: TypeProductPayload, id?: number): void {
+  if (findCategoryName(category_id) === undefined) {
+    throw invalid('category_id', 'business.category_not_found');
+  }
+  if (products.some((product) => product.slug === slug && product.id !== id)) {
+    throw invalid('slug', 'validation.unique');
+  }
+}
+
+/** Follows the rules of shoplite-api (PRD-01 to PRD-04). */
+export const mockProductApi: TypeProductApi = {
+  async list({ page, per_page, tab = 'all', keyword, category_id, shop_id }) {
+    const needle = keyword?.toLowerCase();
+    const branch = category_id === undefined ? null : findBranchIds(category_id);
+    const found = products
+      .map(toProduct)
+      .filter(
+        (product) =>
+          (tab === 'all' || product.is_hidden === (tab === 'hidden')) &&
+          (!branch || branch.includes(product.category_id)) &&
+          (shop_id === undefined || product.shop_id === shop_id) &&
+          (!needle || [product.name, product.shop_name].some((text) => text?.toLowerCase().includes(needle))),
+      )
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    return paginate(found, page, per_page);
+  },
+
+  async detail(id) {
+    return { data: toDetail(findProduct(id)) };
+  },
+
+  async create(payload) {
+    assertProduct(payload);
+    const time = new Date().toISOString();
+    const product: StoredProduct = {
+      ...payload,
+      id: nextProductId++,
+      lock_version: 0,
+      created_at: time,
+      updated_at: time,
+      image_url: null,
+      sold_count: 0,
+      is_hidden: false,
+    };
+    products = [product, ...products];
+    return { data: toDetail(product) };
+  },
+
+  async update(id, { lock_version, ...payload }) {
+    const product = findProduct(id, lock_version);
+    assertProduct(payload, id);
+    const next = { ...product, ...payload, lock_version: lock_version + 1, updated_at: new Date().toISOString() };
+    products = products.map((item) => (item.id === id ? next : item));
+    return { data: toDetail(next) };
+  },
+
+  async remove(id, lockVersion) {
+    findProduct(id, lockVersion);
+    products = products.filter((item) => item.id !== id);
+  },
+};
 
 export function summarizeProducts(): TypeProductSummary {
   const visible = products.filter((product) => !product.is_hidden);
@@ -208,17 +288,10 @@ export function summarizeProducts(): TypeProductSummary {
 }
 
 export function setProductHidden(id: number, isHidden: boolean): TypeProduct {
-  const product = products.find((item) => item.id === id);
-  if (!product) {
-    throw notFound();
-  }
-  const next = { ...product, is_hidden: isHidden, updated_at: new Date().toISOString() };
+  const next = { ...findProduct(id), is_hidden: isHidden, updated_at: new Date().toISOString() };
   products = products.map((item) => (item.id === id ? next : item));
   return toProduct(next);
 }
-
-/** The root categories, which are the ones products belong to here. */
-export const listProductCategories = () => MOCK_CATEGORIES.map(({ id, name }) => ({ id, name: name[getLocale()] }));
 
 export const listShopNames = () => shops.map(({ id, name }) => ({ id, name }));
 

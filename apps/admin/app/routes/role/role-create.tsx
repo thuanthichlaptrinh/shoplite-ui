@@ -1,9 +1,8 @@
 import { useLocale } from '@repo/shared';
-import { CompPageHeader } from '@repo/ui';
+import { CompPageHeader, CompLoadError } from '@repo/ui';
 import { Spin } from 'antd';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { CompRoleForm } from '@/components/form/role/comp-role-form';
-import { usePermissionGroups } from '@/lib/hooks/role/use-role';
+import { usePermissionGroups } from '@/lib/hooks/role/use-permission-groups';
 import { translate } from '@/locales/translate';
 
 export default function RoleCreatePage() {

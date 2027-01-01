@@ -1,17 +1,13 @@
-import { slugify } from '@repo/shared';
-import { useRevalidateOnLocale } from '@repo/ui';
-import { App, Form, Input, Modal, Select } from 'antd';
+import { slugify, SLUG_PATTERN } from '@repo/shared';
+import { useRevalidateOnLocale, CompModal } from '@repo/ui';
+import { Form, Input, Select } from 'antd';
 import { useState } from 'react';
+import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_SLUG_MAX_LENGTH } from '@/components/form/category/constants';
 import { MAX_PER_PAGE } from '@/config/query-setting';
-import { applyFormError, getErrorMessage } from '@/lib/errors';
 import { useCategoryList } from '@/lib/hooks/category/use-category-list';
 import { useMutationCategory } from '@/lib/hooks/category/use-mutation-category';
 import { translate, translateError } from '@/locales/translate';
 import type { TypeCategory, TypeCategoryPayload } from '@/types/type-category';
-
-const FIELDS = ['name', 'slug', 'parent_id'] as const;
-const NAME_MAX_LENGTH = 100;
-const SLUG_MAX_LENGTH = 120;
 
 type Props = {
   /** null creates a new category. */
@@ -21,10 +17,9 @@ type Props = {
 
 /** Mount it only while open: the form takes its initial values from `editing` once. */
 export function CompCategoryFormModal({ editing, onClose }: Props) {
-  const { message } = App.useApp();
   const [form] = Form.useForm<TypeCategoryPayload>();
   const [parentKeyword, setParentKeyword] = useState('');
-  const { mutationSave } = useMutationCategory();
+  const { mutationCreate, mutationUpdate } = useMutationCategory(form);
   useRevalidateOnLocale(form);
   const parents = useCategoryList({ page: 1, per_page: MAX_PER_PAGE, keyword: parentKeyword || undefined });
 
@@ -40,29 +35,22 @@ export function CompCategoryFormModal({ editing, onClose }: Props) {
   };
 
   const handleFinish = (values: TypeCategoryPayload) => {
-    mutationSave.mutate(
-      { editing, payload: { ...values, parent_id: values.parent_id ?? null } },
-      {
-        onSuccess: () => {
-          message.success(translate('category', editing ? 'updated_success' : 'created_success'));
-          onClose();
-        },
-        onError: (error) => {
-          if (!applyFormError(form, error, FIELDS)) {
-            message.error(getErrorMessage(error));
-          }
-        },
-      },
-    );
+    const payload = { ...values, parent_id: values.parent_id ?? null };
+    if (editing) {
+      mutationUpdate.mutate(
+        { id: editing.id, payload: { ...payload, lock_version: editing.lock_version } },
+        { onSuccess: onClose },
+      );
+    } else {
+      mutationCreate.mutate({ payload }, { onSuccess: onClose });
+    }
   };
 
   return (
-    <Modal
-      open
+    <CompModal
       title={translate('category', editing ? 'update' : 'create')}
       okText={translate('common', 'save')}
-      cancelText={translate('common', 'cancel')}
-      confirmLoading={mutationSave.isPending}
+      confirmLoading={mutationCreate.isPending || mutationUpdate.isPending}
       onOk={form.submit}
       onCancel={onClose}
     >
@@ -77,17 +65,17 @@ export function CompCategoryFormModal({ editing, onClose }: Props) {
           label={translate('category', 'name')}
           rules={[{ required: true, whitespace: true, message: translateError('validation.required') }]}
         >
-          <Input maxLength={NAME_MAX_LENGTH} onChange={(event) => handleNameChange(event.target.value)} />
+          <Input maxLength={CATEGORY_NAME_MAX_LENGTH} onChange={(event) => handleNameChange(event.target.value)} />
         </Form.Item>
         <Form.Item
           name="slug"
           label={translate('category', 'slug')}
           rules={[
             { required: true, message: translateError('validation.required') },
-            { pattern: /^[a-z0-9]+(-[a-z0-9]+)*$/, message: translateError('validation.format') },
+            { pattern: SLUG_PATTERN, message: translateError('validation.format') },
           ]}
         >
-          <Input maxLength={SLUG_MAX_LENGTH} />
+          <Input maxLength={CATEGORY_SLUG_MAX_LENGTH} />
         </Form.Item>
         <Form.Item name="parent_id" label={translate('category', 'parent')}>
           <Select
@@ -99,6 +87,6 @@ export function CompCategoryFormModal({ editing, onClose }: Props) {
           />
         </Form.Item>
       </Form>
-    </Modal>
+    </CompModal>
   );
 }

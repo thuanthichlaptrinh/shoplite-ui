@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { ROLE_CODE_PATTERN, toRoleCode } from '@/lib/role-code';
+import { ROLE_CODE_PATTERN } from '@/components/form/role/constants';
+import { toRoleCode } from '@/lib/role-code';
 
 it('makes a code that the API accepts', () => {
   expect(toRoleCode('Chăm sóc khách hàng')).toBe('CHAM_SOC_KHACH_HANG');

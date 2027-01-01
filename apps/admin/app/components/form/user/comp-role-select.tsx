@@ -1,5 +1,5 @@
 import { Select, type SelectProps } from 'antd';
-import { useAssignableRoles } from '@/lib/hooks/role/use-role';
+import { useAssignableRoles } from '@/lib/hooks/role/use-assignable-roles';
 
 /** Only the roles that the signed-in person may give. */
 export function CompRoleSelect(props: SelectProps<number[]>) {

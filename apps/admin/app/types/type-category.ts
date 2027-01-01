@@ -8,6 +8,9 @@ export type TypeCategory = {
   updated_at: string;
 };
 
+/** One branch of the tree. */
+export type TypeCategoryNode = Pick<TypeCategory, 'id' | 'name'> & { children: TypeCategoryNode[] };
+
 export type TypeCategoryListParams = {
   page: number;
   per_page: number;

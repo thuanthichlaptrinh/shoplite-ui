@@ -1,6 +1,6 @@
 import { useLocale } from '@repo/shared';
-import { AntdProvider, FONT_PRELOADS, QueryProvider } from '@repo/ui';
-import { Button, Result, Spin } from 'antd';
+import { AntdProvider, FONT_PRELOADS, QueryProvider, CompButton } from '@repo/ui';
+import { Result, Spin } from 'antd';
 import type { ReactNode } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import './app.css';
@@ -46,7 +46,7 @@ export function ErrorBoundary() {
     <Result
       status="error"
       title={translateError('unknown')}
-      extra={<Button onClick={() => window.location.reload()}>{translate('common', 'retry')}</Button>}
+      extra={<CompButton onClick={() => window.location.reload()}>{translate('common', 'retry')}</CompButton>}
     />
   );
 }

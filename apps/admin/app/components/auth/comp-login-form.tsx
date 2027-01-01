@@ -1,6 +1,6 @@
 import type { LoginPayload } from '@repo/api';
-import { useRevalidateOnLocale } from '@repo/ui';
-import { Alert, Button, Form, Input } from 'antd';
+import { useRevalidateOnLocale, CompButton } from '@repo/ui';
+import { Alert, Form, Input } from 'antd';
 import { translate, translateError } from '@/locales/translate';
 
 type Props = {
@@ -39,9 +39,9 @@ export function CompLoginForm({ error, isLoading, onSubmit }: Props) {
         <Input.Password size="large" autoComplete="current-password" />
       </Form.Item>
       {error ? <Alert className="mb-4" showIcon type="error" title={translateError(error)} /> : null}
-      <Button block size="large" type="primary" htmlType="submit" loading={isLoading}>
+      <CompButton block size="large" type="primary" htmlType="submit" loading={isLoading}>
         {translate('login', 'submit')}
-      </Button>
+      </CompButton>
     </Form>
   );
 }

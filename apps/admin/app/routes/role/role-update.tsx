@@ -1,11 +1,11 @@
 import { ApiError } from '@repo/api';
 import { useLocale } from '@repo/shared';
-import { CompPageHeader } from '@repo/ui';
+import { CompPageHeader, CompLoadError } from '@repo/ui';
 import { Spin } from 'antd';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { CompRoleForm } from '@/components/form/role/comp-role-form';
 import { useCan } from '@/lib/auth/use-session';
-import { usePermissionGroups, useRole } from '@/lib/hooks/role/use-role';
+import { usePermissionGroups } from '@/lib/hooks/role/use-permission-groups';
+import { useRoleDetail } from '@/lib/hooks/role/use-role-detail';
 import { translate } from '@/locales/translate';
 import NotFoundPage from '@/routes/error/not-found';
 import type { Route } from './+types/role-update';
@@ -13,7 +13,7 @@ import type { Route } from './+types/role-update';
 export default function RoleUpdatePage({ params }: Route.ComponentProps) {
   useLocale();
   const can = useCan();
-  const role = useRole(Number(params.id));
+  const role = useRoleDetail(Number(params.id));
   const groups = usePermissionGroups();
 
   if (role.error instanceof ApiError && [400, 404].includes(role.error.status)) {

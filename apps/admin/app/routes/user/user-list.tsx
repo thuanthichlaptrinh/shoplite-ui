@@ -1,10 +1,9 @@
-import { readOneOf, readPositive, updateSearch, useLocale } from '@repo/shared';
-import { CompCard, CompPageHeader } from '@repo/ui';
-import { Button, Empty, Input, Select, Table, Tabs } from 'antd';
+import { readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH } from '@repo/shared';
+import { CompCard, CompPageHeader, CompLoadError, CompButton, CompTable } from '@repo/ui';
+import { Input, Select, Tabs } from 'antd';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { CompLockUserModal } from '@/components/form/user/comp-lock-user-modal';
 import { CompTemporaryPasswordModal } from '@/components/form/user/comp-temporary-password-modal';
 import { CompUserFormModal } from '@/components/form/user/comp-user-form-modal';
@@ -12,12 +11,11 @@ import { useUserActions } from '@/components/form/user/use-user-actions';
 import { columnUsers } from '@/components/tables/columns/column-user';
 import { ROWS_PER_PAGE } from '@/config/query-setting';
 import { useCan, useSession } from '@/lib/auth/use-session';
-import { useRoleList } from '@/lib/hooks/role/use-role';
-import { useUserList } from '@/lib/hooks/user/use-user';
+import { useRoleList } from '@/lib/hooks/role/use-role-list';
+import { useUserList } from '@/lib/hooks/user/use-user-list';
 import { translate } from '@/locales/translate';
 import { USER_STATUSES, type TypeUser } from '@/types/type-user';
 
-const KEYWORD_MAX_LENGTH = 100;
 const ALL = 'all';
 
 export default function UserListPage() {
@@ -47,9 +45,9 @@ export default function UserListPage() {
         title={translate('user', 'title')}
         actions={
           can('user.manage') && can('user.assign_role') ? (
-            <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setIsCreating(true)}>
+            <CompButton type="primary" icon={<Plus className="size-4" />} onClick={() => setIsCreating(true)}>
               {translate('user', 'create')}
-            </Button>
+            </CompButton>
           ) : null
         }
       />
@@ -89,8 +87,7 @@ export default function UserListPage() {
         {users.isError ? (
           <CompLoadError onRetry={users.refetch} />
         ) : (
-          <Table
-            rowKey="id"
+          <CompTable
             loading={users.isPending || users.isPlaceholderData}
             columns={columnUsers({
               currentUserId: me?.id,
@@ -99,16 +96,9 @@ export default function UserListPage() {
               onDelete: (user) => confirmDelete(user),
             })}
             dataSource={users.data?.data}
-            locale={{ emptyText: <Empty className="py-10" description={translate('user', 'empty')} /> }}
-            scroll={{ x: 960 }}
-            pagination={{
-              current: params.page,
-              pageSize: params.per_page,
-              total: users.data?.meta.total,
-              showSizeChanger: false,
-              showTotal: (count) => translate('common', 'total', { count }),
-              onChange: (page) => change({ page }),
-            }}
+            emptyText={translate('user', 'empty')}
+            minWidth={960}
+            paging={{ ...params, total: users.data?.meta.total, onChange: (page) => change({ page }) }}
           />
         )}
       </CompCard>

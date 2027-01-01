@@ -29,4 +29,15 @@ const realUserApi = {
 export type TypeUserApi = typeof realUserApi;
 
 /** Set VITE_USE_API=true to use shoplite-api instead of the sample data. */
-export const userApi: TypeUserApi = env.VITE_USE_API ? realUserApi : mockUserApi;
+const userApi: TypeUserApi = env.VITE_USE_API ? realUserApi : mockUserApi;
+
+export const apiGetUserList = userApi.list;
+export const apiGetUserDetail = userApi.detail;
+export const apiCreateUser = userApi.create;
+export const apiUpdateUser = userApi.update;
+export const apiDeleteUser = userApi.remove;
+export const apiLockUser = userApi.lock;
+export const apiUnlockUser = userApi.unlock;
+export const apiSetUserRoles = userApi.setRoles;
+export const apiResetUserPassword = userApi.resetPassword;
+export const apiRevokeUserSessions = userApi.revokeSessions;

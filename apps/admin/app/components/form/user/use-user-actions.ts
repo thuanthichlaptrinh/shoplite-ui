@@ -1,72 +1,44 @@
-import { App } from 'antd';
-import { getErrorMessage } from '@/lib/errors';
-import { useUserMutations } from '@/lib/hooks/user/use-user';
+import { useConfirm } from '@repo/ui';
+import { useMutationUser } from '@/lib/hooks/user/use-mutation-user';
 import { translate } from '@/locales/translate';
 import type { TypeUser } from '@/types/type-user';
 
-/** What the list and the detail page have in common. Resolves with whether it was done. */
+/** What the list and the detail page have in common. */
 export function useUserActions() {
-  const { message, modal } = App.useApp();
-  const { unlock, remove, revokeSessions, resetPassword } = useUserMutations();
-
-  const run = async (work: () => Promise<unknown>, success: string): Promise<boolean> => {
-    try {
-      await work();
-      message.success(success);
-      return true;
-    } catch (error) {
-      message.error(getErrorMessage(error));
-      return false;
-    }
-  };
-
-  const confirm = (title: string, okText: string, onOk: () => Promise<unknown>, content?: string) => {
-    modal.confirm({
-      title,
-      content,
-      okText,
-      okButtonProps: { danger: true },
-      cancelText: translate('common', 'cancel'),
-      onOk: async () => {
-        await onOk();
-      },
-    });
-  };
+  const confirm = useConfirm();
+  const { mutationUnlock, mutationDelete, mutationRevokeSessions, mutationResetPassword } = useMutationUser();
 
   return {
     // Gives something back, so it is not confirmed.
-    unlock: (user: TypeUser) =>
-      run(() => unlock.mutateAsync(user), translate('user', 'unlocked', { name: user.full_name })),
+    unlock: (user: TypeUser) => mutationUnlock.mutate(user),
 
     confirmDelete: (user: TypeUser, onDeleted?: () => void) =>
-      confirm(
-        translate('user', 'delete_confirm', { name: user.full_name }),
-        translate('common', 'delete'),
-        async () => {
-          if (await run(() => remove.mutateAsync(user), translate('user', 'deleted'))) {
-            onDeleted?.();
-          }
+      confirm({
+        danger: true,
+        title: translate('user', 'delete_confirm', { name: user.full_name }),
+        content: translate('user', 'delete_hint'),
+        okText: translate('common', 'delete'),
+        onOk: async () => {
+          await mutationDelete.mutateAsync(user);
+          onDeleted?.();
         },
-        translate('user', 'delete_hint'),
-      ),
+      }),
 
     confirmRevoke: (user: TypeUser) =>
-      confirm(translate('user', 'revoke_confirm', { name: user.full_name }), translate('user', 'revoke'), () =>
-        run(() => revokeSessions.mutateAsync(user), translate('user', 'revoked')),
-      ),
+      confirm({
+        danger: true,
+        title: translate('user', 'revoke_confirm', { name: user.full_name }),
+        okText: translate('user', 'revoke'),
+        onOk: () => mutationRevokeSessions.mutateAsync(user),
+      }),
 
     confirmReset: (user: TypeUser, onPassword: (password: string) => void) =>
-      confirm(
-        translate('user', 'reset_confirm', { name: user.full_name }),
-        translate('user', 'reset'),
-        async () => {
-          try {
-            onPassword((await resetPassword.mutateAsync(user)).data.temporary_password);
-          } catch (error) {
-            message.error(getErrorMessage(error));
-          }
-        },
-        translate('user', 'reset_hint'),
-      ),
+      confirm({
+        danger: true,
+        title: translate('user', 'reset_confirm', { name: user.full_name }),
+        content: translate('user', 'reset_hint'),
+        okText: translate('user', 'reset'),
+        onOk: async () => onPassword((await mutationResetPassword.mutateAsync(user)).data.temporary_password),
+      }),
   };
 }

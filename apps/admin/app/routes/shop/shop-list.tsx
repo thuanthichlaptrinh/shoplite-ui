@@ -1,23 +1,22 @@
-import { formatPrice, readOneOf, readPositive, updateSearch, useLocale } from '@repo/shared';
-import { CompCard, CompOverviewStrip, CompPageHeader } from '@repo/ui';
-import { App, Empty, Input, Table, Tabs } from 'antd';
+import { formatPrice, readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH } from '@repo/shared';
+import { CompCard, CompOverviewStrip, CompPageHeader, CompLoadError, CompTable, useConfirm } from '@repo/ui';
+import { Input, Tabs } from 'antd';
 import { Wallet } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { columnShops } from '@/components/tables/columns/column-shop';
 import { ROWS_PER_PAGE } from '@/config/query-setting';
 import { useCan } from '@/lib/auth/use-session';
-import { getErrorMessage } from '@/lib/errors';
-import { useSetShopStatus, useShopList, useShopSummary } from '@/lib/hooks/use-marketplace';
+import { useMutationShop } from '@/lib/hooks/shop/use-mutation-shop';
+import { useShopList } from '@/lib/hooks/shop/use-shop-list';
+import { useShopSummary } from '@/lib/hooks/shop/use-shop-summary';
 import { translate } from '@/locales/translate';
 import { SHOP_STATUSES, type TypeShop } from '@/types/type-shop';
 
-const KEYWORD_MAX_LENGTH = 100;
 const ALL = 'all';
 
 export default function ShopListPage() {
   useLocale();
-  const { message, modal } = App.useApp();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
   const params = {
@@ -28,34 +27,23 @@ export default function ShopListPage() {
   };
   const shops = useShopList(params);
   const summary = useShopSummary().data?.data;
-  const setStatus = useSetShopStatus();
-
+  const { mutationSetStatus } = useMutationShop();
   const can = useCan();
-  const change = (changes: Record<string, string | number | undefined>) => setSearch(updateSearch(search, changes));
 
-  const saveStatus = async (shop: TypeShop) => {
-    const isActive = shop.status === 'ACTIVE';
-    try {
-      await setStatus.mutateAsync({ id: shop.id, status: isActive ? 'SUSPENDED' : 'ACTIVE' });
-      message.success(translate('shop', isActive ? 'suspended' : 'activated', { name: shop.name }));
-    } catch (error) {
-      message.error(getErrorMessage(error));
-    }
-  };
+  const change = (changes: Record<string, string | number | undefined>) => setSearch(updateSearch(search, changes));
 
   // Suspending stops someone's sales, so it is confirmed. Undoing it harms nobody.
   const handleChangeStatus = (shop: TypeShop) => {
     if (shop.status === 'SUSPENDED') {
-      void saveStatus(shop);
+      mutationSetStatus.mutate({ shop, status: 'ACTIVE' });
       return;
     }
-    modal.confirm({
+    confirm({
       title: translate('shop', 'suspend_confirm', { name: shop.name }),
       content: translate('shop', 'suspend_hint'),
       okText: translate('shop', 'suspend'),
-      okButtonProps: { danger: true },
-      cancelText: translate('common', 'cancel'),
-      onOk: () => saveStatus(shop),
+      danger: true,
+      onOk: () => mutationSetStatus.mutateAsync({ shop, status: 'SUSPENDED' }),
     });
   };
 
@@ -97,27 +85,19 @@ export default function ShopListPage() {
         {shops.isError ? (
           <CompLoadError onRetry={shops.refetch} />
         ) : (
-          <Table
-            rowKey="id"
+          <CompTable
             loading={shops.isPending || shops.isPlaceholderData}
             columns={columnShops({
               canModerate: can('shop.moderate'),
               canViewProducts: can('product.view'),
-              changingId: setStatus.isPending ? setStatus.variables.id : null,
+              changingId: mutationSetStatus.isPending ? mutationSetStatus.variables.shop.id : null,
               onViewProducts: (shop) => navigate(`/products?shop_id=${shop.id}`),
               onChangeStatus: handleChangeStatus,
             })}
             dataSource={shops.data?.data}
-            locale={{ emptyText: <Empty className="py-10" description={translate('shop', 'empty')} /> }}
-            scroll={{ x: 1000 }}
-            pagination={{
-              current: params.page,
-              pageSize: params.per_page,
-              total: shops.data?.meta.total,
-              showSizeChanger: false,
-              showTotal: (count) => translate('common', 'total', { count }),
-              onChange: (page) => change({ page }),
-            }}
+            emptyText={translate('shop', 'empty')}
+            minWidth={1000}
+            paging={{ ...params, total: shops.data?.meta.total, onChange: (page) => change({ page }) }}
           />
         )}
       </CompCard>

@@ -1,4 +1,5 @@
-import { App, Button, Modal } from 'antd';
+import { CompButton, CompModal } from '@repo/ui';
+import { App } from 'antd';
 import { Copy } from 'lucide-react';
 import { translate, translateError } from '@/locales/translate';
 
@@ -18,25 +19,24 @@ export function CompTemporaryPasswordModal({ name, password, onClose }: Props) {
   };
 
   return (
-    <Modal
-      open
+    <CompModal
       closable={false}
       mask={{ closable: false }}
       keyboard={false}
       title={translate('user', 'password_title', { name })}
       footer={
-        <Button type="primary" onClick={onClose}>
+        <CompButton type="primary" onClick={onClose}>
           {translate('user', 'password_done')}
-        </Button>
+        </CompButton>
       }
     >
       <div className="flex items-center justify-between gap-3 rounded-lg bg-(--app-bg-subtle) px-4 py-3">
         <code className="text-lg break-all select-all">{password}</code>
-        <Button icon={<Copy className="size-4" />} onClick={handleCopy}>
+        <CompButton icon={<Copy className="size-4" />} onClick={handleCopy}>
           {translate('common', 'copy')}
-        </Button>
+        </CompButton>
       </div>
       <p className="pt-3 text-(--app-text-muted)">{translate('user', 'password_hint')}</p>
-    </Modal>
+    </CompModal>
   );
 }

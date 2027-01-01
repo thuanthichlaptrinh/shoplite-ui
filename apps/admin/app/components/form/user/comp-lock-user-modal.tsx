@@ -1,37 +1,24 @@
-import { App, Form, Input, Modal } from 'antd';
-import { applyFormError, getErrorMessage } from '@/lib/errors';
-import { useUserMutations } from '@/lib/hooks/user/use-user';
+import { CompModal } from '@repo/ui';
+import { REASON_MAX_LENGTH } from '@repo/shared';
+import { Form, Input } from 'antd';
+import { useMutationUser } from '@/lib/hooks/user/use-mutation-user';
 import { translate, translateError } from '@/locales/translate';
 import type { TypeUser } from '@/types/type-user';
 
-const REASON_MAX_LENGTH = 200;
-
 /** Mount it only while open. */
 export function CompLockUserModal({ user, onClose }: { user: TypeUser; onClose: () => void }) {
-  const { message } = App.useApp();
   const [form] = Form.useForm<{ reason: string }>();
-  const { lock } = useUserMutations();
+  const { mutationLock } = useMutationUser(form);
 
-  const handleFinish = async ({ reason }: { reason: string }) => {
-    try {
-      await lock.mutateAsync({ user, reason });
-      message.success(translate('user', 'locked', { name: user.full_name }));
-      onClose();
-    } catch (error) {
-      if (!applyFormError(form, error, ['reason'])) {
-        message.error(getErrorMessage(error));
-      }
-    }
-  };
+  const handleFinish = ({ reason }: { reason: string }) =>
+    mutationLock.mutate({ user, reason }, { onSuccess: onClose });
 
   return (
-    <Modal
-      open
+    <CompModal
       title={translate('user', 'lock_title', { name: user.full_name })}
       okText={translate('user', 'lock')}
-      okButtonProps={{ danger: true }}
-      cancelText={translate('common', 'cancel')}
-      confirmLoading={lock.isPending}
+      danger
+      confirmLoading={mutationLock.isPending}
       onOk={form.submit}
       onCancel={onClose}
     >
@@ -46,6 +33,6 @@ export function CompLockUserModal({ user, onClose }: { user: TypeUser; onClose: 
           <Input.TextArea showCount rows={3} maxLength={REASON_MAX_LENGTH} />
         </Form.Item>
       </Form>
-    </Modal>
+    </CompModal>
   );
 }

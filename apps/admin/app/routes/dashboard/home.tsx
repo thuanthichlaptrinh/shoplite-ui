@@ -8,13 +8,14 @@ import {
   CompTipBanner,
   type CountCard,
   type SalesMetric,
+  CompLoadError,
+  CompTable,
 } from '@repo/ui';
-import { Empty, Input, Segmented, Skeleton, Table } from 'antd';
+import { Input, Segmented, Skeleton } from 'antd';
 import { ClipboardList, LayoutGrid, Package, Search, Store } from 'lucide-react';
 import { useState } from 'react';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { columnShopPerformance } from '@/components/tables/columns/column-shop';
-import { useDashboard } from '@/lib/hooks/use-marketplace';
+import { useDashboard } from '@/lib/hooks/dashboard/use-dashboard';
 import { translate } from '@/locales/translate';
 import type { TypeDashboard } from '@/types/type-dashboard';
 
@@ -181,13 +182,12 @@ function TopShops({ shops }: { shops: TypeDashboard['shops'] }) {
         />
       }
     >
-      <Table
-        rowKey="id"
+      <CompTable
         columns={columnShopPerformance()}
         dataSource={shops.filter((shop) => shop.name.toLowerCase().includes(needle))}
-        locale={{ emptyText: <Empty className="py-6" description={translate('shop', 'empty')} /> }}
-        scroll={{ x: 720 }}
-        pagination={{ pageSize: TOP_SHOPS_PAGE_SIZE, hideOnSinglePage: true, showSizeChanger: false }}
+        emptyText={translate('shop', 'empty')}
+        minWidth={720}
+        rowsPerPage={TOP_SHOPS_PAGE_SIZE}
       />
     </CompCard>
   );

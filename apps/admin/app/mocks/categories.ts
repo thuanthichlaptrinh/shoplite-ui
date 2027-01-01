@@ -2,7 +2,9 @@ import { ApiError } from '@repo/api';
 import { MOCK_CATEGORIES } from '@repo/mocks';
 import { slugify } from '@repo/shared';
 import type { TypeCategoryApi } from '@/api/api-category';
-import type { TypeCategory, TypeCategoryPayload } from '@/types/type-category';
+import type { TypeCategory, TypeCategoryNode, TypeCategoryPayload } from '@/types/type-category';
+
+import { hasProducts } from './marketplace';
 
 // Follows the same rules as shoplite-api (CAT-02 to CAT-05). Reloading the page puts everything back.
 
@@ -56,6 +58,21 @@ function assertValid({ slug, parent_id }: TypeCategoryPayload, id?: number): voi
   }
 }
 
+const branchesOf = (parentId: number | null): TypeCategoryNode[] =>
+  categories
+    .filter((category) => category.parent_id === parentId)
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+    .map(({ id, name }) => ({ id, name, children: branchesOf(id) }));
+
+export const findCategoryName = (id: number): string | undefined =>
+  categories.find((category) => category.id === id)?.name;
+
+/** The category and everything below it. */
+export const findBranchIds = (id: number): number[] => [
+  id,
+  ...categories.filter((category) => category.parent_id === id).flatMap((category) => findBranchIds(category.id)),
+];
+
 export const mockCategoryApi: TypeCategoryApi = {
   async list({ page, per_page, keyword }) {
     const needle = keyword?.toLowerCase() ?? '';
@@ -66,6 +83,10 @@ export const mockCategoryApi: TypeCategoryApi = {
       data: found.slice((page - 1) * per_page, page * per_page),
       meta: { total: found.length, page, per_page, total_pages: Math.ceil(found.length / per_page) },
     };
+  },
+
+  async tree() {
+    return { data: branchesOf(null) };
   },
 
   async create(payload) {
@@ -87,6 +108,9 @@ export const mockCategoryApi: TypeCategoryApi = {
     find(id, lockVersion);
     if (categories.some((item) => item.parent_id === id)) {
       throw fail('id', 'category_has_children', 'business');
+    }
+    if (hasProducts(id)) {
+      throw fail('id', 'category_has_products', 'business');
     }
     categories = categories.filter((item) => item.id !== id);
   },

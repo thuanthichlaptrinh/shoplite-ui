@@ -24,4 +24,12 @@ const realRoleApi = {
 export type TypeRoleApi = typeof realRoleApi;
 
 /** Set VITE_USE_API=true to use shoplite-api instead of the sample data. */
-export const roleApi: TypeRoleApi = env.VITE_USE_API ? realRoleApi : mockRoleApi;
+const roleApi: TypeRoleApi = env.VITE_USE_API ? realRoleApi : mockRoleApi;
+
+export const apiGetRoleList = roleApi.list;
+export const apiGetAssignableRoles = roleApi.assignable;
+export const apiGetRoleDetail = roleApi.detail;
+export const apiGetPermissionGroups = roleApi.permissions;
+export const apiCreateRole = roleApi.create;
+export const apiUpdateRole = roleApi.update;
+export const apiDeleteRole = roleApi.remove;

@@ -3,11 +3,17 @@ import { httpApi } from '@/api/http-api';
 import { API_ENDPOINT } from '@/config/api-endpoint';
 import { mockCategoryApi } from '@/mocks/categories';
 import { env } from '@/schema/env';
-import type { TypeCategory, TypeCategoryListParams, TypeCategoryPayload } from '@/types/type-category';
+import type {
+  TypeCategory,
+  TypeCategoryListParams,
+  TypeCategoryNode,
+  TypeCategoryPayload,
+} from '@/types/type-category';
 
 const realCategoryApi = {
   list: (params: TypeCategoryListParams) =>
     httpApi.get<TypePaginatedResponse<TypeCategory>>(API_ENDPOINT.categories.list, { params }),
+  tree: () => httpApi.get<TypeDataResponse<TypeCategoryNode[]>>(API_ENDPOINT.categoryTree),
   create: (payload: TypeCategoryPayload) =>
     httpApi.post<TypeDataResponse<TypeCategory>>(API_ENDPOINT.categories.list, payload),
   update: (id: number, payload: TypeCategoryPayload & { lock_version: number }) =>
@@ -22,6 +28,7 @@ export type TypeCategoryApi = typeof realCategoryApi;
 const categoryApi: TypeCategoryApi = env.VITE_USE_API ? realCategoryApi : mockCategoryApi;
 
 export const apiGetCategoryList = categoryApi.list;
+export const apiGetCategoryTree = categoryApi.tree;
 export const apiCreateCategory = categoryApi.create;
 export const apiUpdateCategory = categoryApi.update;
 export const apiDeleteCategory = categoryApi.remove;

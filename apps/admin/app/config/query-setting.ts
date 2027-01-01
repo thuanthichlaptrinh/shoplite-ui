@@ -5,15 +5,16 @@ export const MAX_PER_PAGE = 100;
 
 export const QUERY_KEY = {
   getCategoryList: 'getCategoryList',
+  getCategoryTree: 'getCategoryTree',
   getDashboard: 'getDashboard',
   getShopList: 'getShopList',
   getShopSummary: 'getShopSummary',
   getProductList: 'getProductList',
   getProductSummary: 'getProductSummary',
-  getProductFilters: 'getProductFilters',
+  getShopNames: 'getShopNames',
   getUserList: 'getUserList',
-  getUser: 'getUser',
+  getUserDetail: 'getUserDetail',
   getRoleList: 'getRoleList',
-  getRole: 'getRole',
+  getRoleDetail: 'getRoleDetail',
   getPermissions: 'getPermissions',
 } as const;

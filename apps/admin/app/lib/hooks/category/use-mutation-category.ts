@@ -1,32 +1,57 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { App, type FormInstance } from 'antd';
 import { apiCreateCategory, apiDeleteCategory, apiUpdateCategory } from '@/api/api-category';
+import { CATEGORY_FIELDS } from '@/components/form/category/constants';
 import { QUERY_KEY } from '@/config/query-setting';
+import { getErrorMessage, handleFormMutationError } from '@/lib/errors';
+import { translate } from '@/locales/translate';
 import type { TypeCategory, TypeCategoryPayload } from '@/types/type-category';
 
-export function useMutationCategory() {
+/** Pass the form to show errors under its fields. */
+export function useMutationCategory(form?: FormInstance<TypeCategoryPayload>) {
   const queryClient = useQueryClient();
+  const { message } = App.useApp();
+
   // Also after an error: a 404 or 409 means the list on screen is out of date.
   const onSettled = () =>
     Promise.all(
-      [QUERY_KEY.getCategoryList, QUERY_KEY.getDashboard].map((key) =>
-        queryClient.invalidateQueries({ queryKey: [key] }),
+      [QUERY_KEY.getCategoryList, QUERY_KEY.getCategoryTree, QUERY_KEY.getProductList, QUERY_KEY.getDashboard].map(
+        (key) => queryClient.invalidateQueries({ queryKey: [key] }),
       ),
     );
+  const onError = (error: Error) => handleFormMutationError(form, message, error, CATEGORY_FIELDS);
 
-  const mutationSave = useMutation({
-    // `editing` is the record the form was opened with. Its lock_version must be sent, not a refetched one,
-    // otherwise someone else's change would be overwritten silently.
-    mutationFn: ({ editing, payload }: { editing: TypeCategory | null; payload: TypeCategoryPayload }) =>
-      editing
-        ? apiUpdateCategory(editing.id, { ...payload, lock_version: editing.lock_version })
-        : apiCreateCategory(payload),
+  const mutationCreate = useMutation({
+    mutationFn: ({ payload }: { payload: TypeCategoryPayload }) => apiCreateCategory(payload),
+    onSuccess: () => {
+      message.success(translate('category', 'created_success'));
+    },
+    onError,
+    onSettled,
+  });
+
+  const mutationUpdate = useMutation({
+    // The lock_version is the one the form was opened with. A refetched one would silently overwrite the change of
+    // someone else.
+    mutationFn: ({ id, payload }: { id: number; payload: TypeCategoryPayload & { lock_version: number } }) =>
+      apiUpdateCategory(id, payload),
+    onSuccess: () => {
+      message.success(translate('category', 'updated_success'));
+    },
+    onError,
     onSettled,
   });
 
   const mutationDelete = useMutation({
     mutationFn: (category: TypeCategory) => apiDeleteCategory(category.id, category.lock_version),
+    onSuccess: () => {
+      message.success(translate('category', 'deleted_success'));
+    },
+    onError: (error) => {
+      message.error(getErrorMessage(error));
+    },
     onSettled,
   });
 
-  return { mutationSave, mutationDelete };
+  return { mutationCreate, mutationUpdate, mutationDelete };
 }

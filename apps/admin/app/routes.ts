@@ -4,7 +4,7 @@ export default [
   route('login', 'routes/auth/login.tsx'),
   // Everything in this layout is guarded by its clientLoader.
   layout('components/layouts/layout-main.tsx', [
-    index('routes/dashboard.tsx'),
+    index('routes/dashboard/home.tsx'),
     route('shops', 'routes/shop/shop-list.tsx'),
     route('products', 'routes/product/product-list.tsx'),
     route('categories', 'routes/category/category-list.tsx'),

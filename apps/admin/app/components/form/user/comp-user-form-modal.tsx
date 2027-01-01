@@ -1,14 +1,10 @@
-import { useRevalidateOnLocale } from '@repo/ui';
-import { App, Form, Input, Modal } from 'antd';
+import { EMAIL_MAX_LENGTH, FULL_NAME_MAX_LENGTH } from '@repo/shared';
+import { useRevalidateOnLocale, CompModal } from '@repo/ui';
+import { Form, Input } from 'antd';
 import { CompRoleSelect } from '@/components/form/user/comp-role-select';
-import { applyFormError, getErrorMessage } from '@/lib/errors';
-import { useUserMutations } from '@/lib/hooks/user/use-user';
+import { useMutationUser } from '@/lib/hooks/user/use-mutation-user';
 import { translate, translateError } from '@/locales/translate';
 import type { TypeUser } from '@/types/type-user';
-
-const FIELDS = ['email', 'full_name', 'role_ids'] as const;
-const EMAIL_MAX_LENGTH = 254;
-const NAME_MAX_LENGTH = 100;
 
 type UserValues = { email: string; full_name: string; role_ids: number[] };
 
@@ -21,37 +17,35 @@ type Props = {
 
 /** Mount it only while open: the form takes its initial values from `editing` once. */
 export function CompUserFormModal({ editing, onClose, onCreated }: Props) {
-  const { message } = App.useApp();
   const [form] = Form.useForm<UserValues>();
-  const { create, update } = useUserMutations();
+  const { mutationCreate, mutationUpdate } = useMutationUser(form);
   useRevalidateOnLocale(form);
   const required = { required: true, whitespace: true, message: translateError('validation.required') };
 
-  const handleFinish = async ({ role_ids, ...profile }: UserValues) => {
-    try {
-      if (editing) {
-        await update.mutateAsync({ user: editing, payload: profile });
-        message.success(translate('user', 'saved'));
-      } else {
-        const { data } = await create.mutateAsync({ ...profile, role_ids });
-        message.success(translate('user', 'created'));
-        onCreated?.({ name: data.full_name, password: data.temporary_password });
-      }
-      onClose();
-    } catch (error) {
-      if (!applyFormError(form, error, FIELDS)) {
-        message.error(getErrorMessage(error));
-      }
+  const handleFinish = ({ role_ids, ...profile }: UserValues) => {
+    if (editing) {
+      mutationUpdate.mutate(
+        { id: editing.id, payload: { ...profile, lock_version: editing.lock_version } },
+        { onSuccess: onClose },
+      );
+      return;
     }
+    mutationCreate.mutate(
+      { payload: { ...profile, role_ids } },
+      {
+        onSuccess: ({ data }) => {
+          onCreated?.({ name: data.full_name, password: data.temporary_password });
+          onClose();
+        },
+      },
+    );
   };
 
   return (
-    <Modal
-      open
+    <CompModal
       title={translate('user', editing ? 'update' : 'create')}
       okText={translate('common', 'save')}
-      cancelText={translate('common', 'cancel')}
-      confirmLoading={create.isPending || update.isPending}
+      confirmLoading={mutationCreate.isPending || mutationUpdate.isPending}
       onOk={form.submit}
       onCancel={onClose}
     >
@@ -62,7 +56,7 @@ export function CompUserFormModal({ editing, onClose, onCreated }: Props) {
         onFinish={handleFinish}
       >
         <Form.Item name="full_name" label={translate('user', 'full_name')} rules={[required]}>
-          <Input maxLength={NAME_MAX_LENGTH} />
+          <Input maxLength={FULL_NAME_MAX_LENGTH} />
         </Form.Item>
         <Form.Item
           name="email"
@@ -82,6 +76,6 @@ export function CompUserFormModal({ editing, onClose, onCreated }: Props) {
           </Form.Item>
         )}
       </Form>
-    </Modal>
+    </CompModal>
   );
 }

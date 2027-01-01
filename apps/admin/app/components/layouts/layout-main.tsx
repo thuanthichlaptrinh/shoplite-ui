@@ -1,7 +1,7 @@
 import { loginPath, useLocale } from '@repo/shared';
-import { CompAppShell, CompGlobalSearch, CompLocaleSwitch } from '@repo/ui';
+import { CompAppShell, CompGlobalSearch, CompLocaleSwitch, CompModal } from '@repo/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Avatar, Dropdown, Modal, Result, type MenuProps } from 'antd';
+import { Alert, Avatar, Dropdown, Result, type MenuProps } from 'antd';
 import { ChevronDown, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
@@ -107,7 +107,7 @@ export default function LayoutMain() {
           subTitle={translate('common', 'no_access_hint')}
         />
       )}
-      <Modal
+      <CompModal
         destroyOnHidden
         open={isPasswordOpen}
         footer={null}
@@ -115,7 +115,7 @@ export default function LayoutMain() {
         onCancel={() => setIsPasswordOpen(false)}
       >
         <CompChangePasswordForm onDone={() => setIsPasswordOpen(false)} />
-      </Modal>
+      </CompModal>
     </CompAppShell>
   );
 }
