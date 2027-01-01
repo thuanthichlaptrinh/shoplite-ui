@@ -1,5 +1,6 @@
+import { CompButton } from '@repo/ui';
 import { Minus, Plus } from 'lucide-react';
-import { Button, InputNumber, Space } from 'antd';
+import { InputNumber, Space } from 'antd';
 import { translate } from '@/locales/translate';
 
 type CompQuantityInputProps = {
@@ -12,7 +13,7 @@ type CompQuantityInputProps = {
 export function CompQuantityInput({ value, max, disabled, onChange }: CompQuantityInputProps) {
   return (
     <Space.Compact>
-      <Button
+      <CompButton
         icon={<Minus className="size-4" />}
         aria-label={translate('product', 'decrease')}
         disabled={disabled || value <= 1}
@@ -29,7 +30,7 @@ export function CompQuantityInput({ value, max, disabled, onChange }: CompQuanti
         aria-label={translate('product', 'quantity')}
         onChange={(next) => onChange(next ?? 1)}
       />
-      <Button
+      <CompButton
         icon={<Plus className="size-4" />}
         aria-label={translate('product', 'increase')}
         disabled={disabled || value >= max}

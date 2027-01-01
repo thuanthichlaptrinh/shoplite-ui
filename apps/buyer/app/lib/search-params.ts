@@ -1,3 +1,4 @@
+import { FEATURES } from '@/config/features';
 import { PRODUCTS_PER_PAGE } from '@/config/query-setting';
 import { PRODUCT_SORTS, type TypeProductListParams, type TypeProductSort } from '@/types/type-product';
 
@@ -7,18 +8,27 @@ function readNumber(search: URLSearchParams, key: string): number | undefined {
   return raw && Number.isInteger(value) && value >= 0 ? value : undefined;
 }
 
+const SALES_SORTS: readonly TypeProductSort[] = ['popular', 'best_selling'];
+
+export const isSortAvailable = (sort: TypeProductSort, { salesSort }: Pick<typeof FEATURES, 'salesSort'> = FEATURES) =>
+  salesSort || !SALES_SORTS.includes(sort);
+
 /** The address bar holds every filter, so a search can be shared and the back button works. */
-export function parseProductSearch(search: URLSearchParams): TypeProductListParams {
-  const sort = search.get('sort') as TypeProductSort;
+export function parseProductSearch(
+  search: URLSearchParams,
+  features: Pick<typeof FEATURES, 'salesSort' | 'priceFilter' | 'ratingFilter'> = FEATURES,
+): TypeProductListParams {
+  const sort = PRODUCT_SORTS.find((item) => item === search.get('sort') && isSortAvailable(item, features));
+  // A link may carry what the API cannot do yet. It would answer 422, so leave it out.
   return {
     page: readNumber(search, 'page') || 1,
     per_page: PRODUCTS_PER_PAGE,
-    sort: PRODUCT_SORTS.includes(sort) ? sort : 'popular',
+    sort: sort ?? (features.salesSort ? 'popular' : 'newest'),
     keyword: search.get('keyword')?.trim() || undefined,
-    category_id: readNumber(search, 'category_id'),
-    min_price: readNumber(search, 'min_price'),
-    max_price: readNumber(search, 'max_price'),
-    min_rating: readNumber(search, 'min_rating'),
+    category_id: readNumber(search, 'category_id') || undefined,
+    min_price: features.priceFilter ? readNumber(search, 'min_price') : undefined,
+    max_price: features.priceFilter ? readNumber(search, 'max_price') : undefined,
+    min_rating: features.ratingFilter ? readNumber(search, 'min_rating') : undefined,
   };
 }
 

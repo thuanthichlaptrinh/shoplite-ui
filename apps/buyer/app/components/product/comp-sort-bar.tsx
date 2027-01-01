@@ -1,5 +1,7 @@
+import { CompButton } from '@repo/ui';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button, Select } from 'antd';
+import { Select } from 'antd';
+import { isSortAvailable } from '@/lib/search-params';
 import { translate } from '@/locales/translate';
 import type { TypeProductSort } from '@/types/type-product';
 
@@ -25,15 +27,17 @@ export function CompSortBar({ sort, page, totalPages, onSortChange, onPageChange
   return (
     <div className="flex flex-wrap items-center gap-2.5 bg-black/3 px-5 py-3 text-sm">
       <span className="hidden text-(--app-text-muted) sm:inline">{translate('search', 'sort_by')}</span>
-      {getTabs().map((tab) => (
-        <Button
-          key={tab.value}
-          type={tab.value === sort ? 'primary' : 'default'}
-          onClick={() => onSortChange(tab.value)}
-        >
-          {tab.label}
-        </Button>
-      ))}
+      {getTabs()
+        .filter((tab) => isSortAvailable(tab.value))
+        .map((tab) => (
+          <CompButton
+            key={tab.value}
+            type={tab.value === sort ? 'primary' : 'default'}
+            onClick={() => onSortChange(tab.value)}
+          >
+            {tab.label}
+          </CompButton>
+        ))}
       <Select<TypeProductSort>
         className="w-44"
         placeholder={translate('search', 'price')}
@@ -47,13 +51,13 @@ export function CompSortBar({ sort, page, totalPages, onSortChange, onPageChange
           <span className="mr-3">
             <span className="text-(--app-primary)">{page}</span>/{totalPages}
           </span>
-          <Button
+          <CompButton
             icon={<ChevronLeft className="size-4" />}
             aria-label={translate('search', 'previous_page')}
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
           />
-          <Button
+          <CompButton
             icon={<ChevronRight className="size-4" />}
             aria-label={translate('search', 'next_page')}
             disabled={page >= totalPages}

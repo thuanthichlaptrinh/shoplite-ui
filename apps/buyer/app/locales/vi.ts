@@ -3,9 +3,6 @@ export const vi = {
     app_name: 'ShopLite',
     tagline: 'ShopLite, mua sắm mỗi ngày',
     retry: 'Thử lại',
-    load_failed: 'Không tải được dữ liệu',
-    not_found: 'Không tìm thấy trang',
-    back_home: 'Về trang chủ',
     see_all: 'Xem tất cả',
     see_more: 'Xem thêm',
     coming_soon: 'Chức năng này đang được xây dựng',
@@ -43,6 +40,7 @@ export const vi = {
     ends_in: 'Kết thúc trong',
     selling_fast: 'Đang bán chạy',
     suggestions: 'Gợi ý hôm nay',
+    empty: 'Chưa có sản phẩm nào',
   },
   search: {
     all_categories: 'Tất cả danh mục',
@@ -68,6 +66,9 @@ export const vi = {
     next_page: 'Trang sau',
   },
   product: {
+    not_ready: 'Trang chi tiết đang được xây dựng',
+    not_ready_hint: 'Giá theo phân loại, hình ảnh và nút mua sẽ có ở giai đoạn sau.',
+    keep_browsing: 'Xem các sản phẩm khác',
     reviews: 'Đánh giá',
     sold: 'Đã bán',
     shipping: 'Vận chuyển',

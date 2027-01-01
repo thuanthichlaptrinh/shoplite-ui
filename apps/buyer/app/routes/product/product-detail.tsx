@@ -1,14 +1,18 @@
+import { CompLoadError } from '@repo/ui';
 import { useLocale } from '@repo/shared';
-import { Breadcrumb, Spin } from 'antd';
+import { Breadcrumb, Result, Spin } from 'antd';
 import { ApiError } from '@repo/api';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { CompProductGallery } from '@/components/product/comp-product-gallery';
 import { CompProductGrid } from '@/components/product/comp-product-grid';
 import { CompProductPurchase } from '@/components/product/comp-product-purchase';
 import { CompShopCard } from '@/components/product/comp-shop-card';
-import { useCategories, useProductDetail, useProductList } from '@/lib/hooks/product/use-products';
+import { DEFAULT_SORT } from '@/config/query-setting';
+import { FEATURES } from '@/config/features';
+import { useCategories } from '@/lib/hooks/product/use-categories';
+import { useProductDetail } from '@/lib/hooks/product/use-product-detail';
+import { useProductList } from '@/lib/hooks/product/use-product-list';
 import { translate } from '@/locales/translate';
 import NotFoundPage from '@/routes/error/not-found';
 import type { TypeProductDetail, TypeVariant } from '@/types/type-product';
@@ -20,7 +24,21 @@ const SECTION_TITLE = 'bg-(--app-bg-subtle) p-4 text-lg uppercase';
 
 export default function ProductDetailPage({ params }: Route.ComponentProps) {
   useLocale();
-  const id = Number(params.id);
+  return FEATURES.productDetail ? <ProductPage id={Number(params.id)} /> : <NotReady />;
+}
+
+/** Until GET /buyer/products/{id} exists. */
+function NotReady() {
+  return (
+    <Result
+      title={translate('product', 'not_ready')}
+      subTitle={translate('product', 'not_ready_hint')}
+      extra={<Link to="/search">{translate('product', 'keep_browsing')}</Link>}
+    />
+  );
+}
+
+function ProductPage({ id }: { id: number }) {
   const product = useProductDetail(id);
 
   if (product.error instanceof ApiError && product.error.status === 404) {
@@ -41,7 +59,7 @@ function ProductDetail({ product }: { product: TypeProductDetail }) {
   const related = useProductList({
     page: 1,
     per_page: RELATED_PRODUCTS,
-    sort: 'popular',
+    sort: DEFAULT_SORT,
     category_id: product.category_id,
   });
   const relatedProducts = related.data?.data.filter((item) => item.id !== product.id).slice(0, RELATED_SHOWN);

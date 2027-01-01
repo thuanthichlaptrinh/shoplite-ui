@@ -1,7 +1,7 @@
 import type { LoginPayload } from '@repo/api';
 import { readReturnPath, useLocale } from '@repo/shared';
-import { useRevalidateOnLocale } from '@repo/ui';
-import { Alert, Button, Form, Input } from 'antd';
+import { useRevalidateOnLocale, CompButton } from '@repo/ui';
+import { Alert, Form, Input } from 'antd';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { session } from '@/api/session';
@@ -59,9 +59,9 @@ export default function LoginPage() {
           <Input.Password size="large" autoComplete="current-password" />
         </Form.Item>
         {error ? <Alert className="mb-4" showIcon type="error" title={getErrorMessage(error)} /> : null}
-        <Button block size="large" type="primary" htmlType="submit" loading={isLoading}>
+        <CompButton block size="large" type="primary" htmlType="submit" loading={isLoading}>
           {translate('auth', 'login')}
-        </Button>
+        </CompButton>
       </Form>
     </CompAuthCard>
   );

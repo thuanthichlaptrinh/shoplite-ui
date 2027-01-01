@@ -1,3 +1,4 @@
+import { cn } from '@repo/shared';
 import { Bell, CircleHelp } from 'lucide-react';
 import { CompLocaleSwitch, CompLogo } from '@repo/ui';
 import { Link, useSearchParams } from 'react-router';
@@ -19,7 +20,7 @@ export function CompHeader() {
       <div className="mx-auto max-w-300 px-4 xl:px-0">
         <div className="hidden h-8 items-center justify-between text-xs lg:flex">
           <div className="flex items-center gap-4">
-            <a href={SELLER_URL} className={`${TOP_BUTTON} text-(--app-on-primary) hover:text-(--app-on-primary)`}>
+            <a href={SELLER_URL} className={cn(TOP_BUTTON, 'text-(--app-on-primary) hover:text-(--app-on-primary)')}>
               {translate('header', 'seller_channel')}
             </a>
             <span className="opacity-80">{translate('header', 'about')}</span>

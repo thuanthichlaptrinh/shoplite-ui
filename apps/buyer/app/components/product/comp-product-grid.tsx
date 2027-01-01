@@ -1,3 +1,4 @@
+import { cn } from '@repo/shared';
 import { Skeleton } from 'antd';
 import { CompProductCard } from '@/components/product/comp-product-card';
 import type { TypeProductSummary } from '@/types/type-product';
@@ -15,7 +16,7 @@ export function CompProductGrid({ products, size = 'wide' }: CompProductGridProp
   const columns = size === 'wide' ? 'lg:grid-cols-6' : 'lg:grid-cols-4 xl:grid-cols-5';
 
   return (
-    <div className={`grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 ${columns}`}>
+    <div className={cn('grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4', columns)}>
       {products
         ? products.map((product) => <CompProductCard key={product.id} product={product} />)
         : SKELETON_KEYS.map((key) => (

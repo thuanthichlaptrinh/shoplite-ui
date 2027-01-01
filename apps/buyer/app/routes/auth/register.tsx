@@ -1,7 +1,14 @@
 import { ApiError, type RegisterPayload } from '@repo/api';
-import { readReturnPath, useLocale } from '@repo/shared';
-import { useRevalidateOnLocale } from '@repo/ui';
-import { App, Button, Form, Input } from 'antd';
+import {
+  readReturnPath,
+  useLocale,
+  FULL_NAME_MAX_LENGTH,
+  EMAIL_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MAX_LENGTH,
+} from '@repo/shared';
+import { useRevalidateOnLocale, CompButton } from '@repo/ui';
+import { App, Form, Input } from 'antd';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { session } from '@/api/session';
@@ -13,10 +20,6 @@ import { translate, translateError } from '@/locales/translate';
 export const clientLoader = redirectSignedIn;
 
 const FIELDS = ['full_name', 'email', 'password'] as const;
-const NAME_MAX_LENGTH = 100;
-const EMAIL_MAX_LENGTH = 254;
-const PASSWORD_MIN_LENGTH = 8;
-const PASSWORD_MAX_LENGTH = 72;
 
 export default function RegisterPage() {
   useLocale();
@@ -53,7 +56,7 @@ export default function RegisterPage() {
     >
       <Form form={form} layout="vertical" requiredMark={false} onFinish={handleFinish}>
         <Form.Item name="full_name" label={translate('auth', 'full_name')} rules={[{ ...required, whitespace: true }]}>
-          <Input size="large" maxLength={NAME_MAX_LENGTH} autoComplete="name" />
+          <Input size="large" maxLength={FULL_NAME_MAX_LENGTH} autoComplete="name" />
         </Form.Item>
         <Form.Item
           name="email"
@@ -70,9 +73,9 @@ export default function RegisterPage() {
         >
           <Input.Password size="large" maxLength={PASSWORD_MAX_LENGTH} autoComplete="new-password" />
         </Form.Item>
-        <Button block size="large" type="primary" htmlType="submit" loading={isLoading}>
+        <CompButton block size="large" type="primary" htmlType="submit" loading={isLoading}>
           {translate('auth', 'register')}
-        </Button>
+        </CompButton>
       </Form>
     </CompAuthCard>
   );

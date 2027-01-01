@@ -1,9 +1,9 @@
+import { KEYWORD_MAX_LENGTH } from '@repo/shared';
 import { Search } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { translate } from '@/locales/translate';
 
-const KEYWORD_MAX_LENGTH = 100;
 const HOT_KEYWORDS = ['Áo thun', 'Tai nghe', 'Giày', 'Laptop', 'Balo', 'Túi', 'Gấu bông', 'Sách'];
 
 /** Remounted by its parent when the keyword in the address changes. */

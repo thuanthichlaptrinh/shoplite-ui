@@ -1,6 +1,9 @@
+import { cn } from '@repo/shared';
+import { CompButton } from '@repo/ui';
 import { LayoutList, SlidersHorizontal, Star } from 'lucide-react';
-import { Button, Form, InputNumber } from 'antd';
-import { useCategories } from '@/lib/hooks/product/use-products';
+import { Form, InputNumber } from 'antd';
+import { FEATURES } from '@/config/features';
+import { useCategories } from '@/lib/hooks/product/use-categories';
 import { translate } from '@/locales/translate';
 import type { TypeProductListParams } from '@/types/type-product';
 
@@ -58,74 +61,83 @@ export function CompProductFilter({ params, onChange }: CompProductFilterProps) 
           ))}
         </ul>
       </section>
-      <h2 className="flex items-center font-bold uppercase">
-        <SlidersHorizontal className="size-4 mr-2" />
-        {translate('search', 'filters')}
-      </h2>
-      <section>
-        <h3 className="mb-3">{translate('search', 'price_range')}</h3>
-        <Form<PriceValues>
-          key={`${params.min_price}-${params.max_price}`}
-          initialValues={{ min: params.min_price, max: params.max_price }}
-          onFinish={handlePrice}
-        >
-          <div className="mb-3 flex items-center gap-2">
-            <Form.Item name="min" noStyle>
-              <InputNumber
-                className="w-full!"
-                min={0}
-                precision={0}
-                controls={false}
-                placeholder={translate('search', 'from')}
-              />
-            </Form.Item>
-            <span aria-hidden>–</span>
-            <Form.Item name="max" noStyle>
-              <InputNumber
-                className="w-full!"
-                min={0}
-                precision={0}
-                controls={false}
-                placeholder={translate('search', 'to')}
-              />
-            </Form.Item>
-          </div>
-          <Button block type="primary" htmlType="submit">
-            {translate('search', 'apply')}
-          </Button>
-        </Form>
-      </section>
-      <section className="border-t border-(--app-border) pt-4">
-        <h3 className="mb-3">{translate('search', 'rating')}</h3>
-        <ul className="flex flex-col gap-2">
-          {RATINGS.map((rating) => (
-            <li key={rating}>
-              <button
-                type="button"
-                aria-pressed={rating === params.min_rating}
-                aria-label={`${rating} ${translate('search', 'and_up')}`}
-                className={optionClass(rating === params.min_rating)}
-                onClick={() => onChange({ min_rating: rating === params.min_rating ? undefined : rating })}
-              >
-                <span className="flex items-center gap-0.5">
-                  {STARS.map((star) => (
-                    <Star key={star} className={`size-4 text-(--app-accent) ${star <= rating ? 'fill-current' : ''}`} />
-                  ))}
-                  <span className="pl-1">{translate('search', 'and_up')}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <Button
+      {FEATURES.priceFilter || FEATURES.ratingFilter ? (
+        <h2 className="flex items-center font-bold uppercase">
+          <SlidersHorizontal className="size-4 mr-2" />
+          {translate('search', 'filters')}
+        </h2>
+      ) : null}
+      {FEATURES.priceFilter ? (
+        <section>
+          <h3 className="mb-3">{translate('search', 'price_range')}</h3>
+          <Form<PriceValues>
+            key={`${params.min_price}-${params.max_price}`}
+            initialValues={{ min: params.min_price, max: params.max_price }}
+            onFinish={handlePrice}
+          >
+            <div className="mb-3 flex items-center gap-2">
+              <Form.Item name="min" noStyle>
+                <InputNumber
+                  className="w-full!"
+                  min={0}
+                  precision={0}
+                  controls={false}
+                  placeholder={translate('search', 'from')}
+                />
+              </Form.Item>
+              <span aria-hidden>–</span>
+              <Form.Item name="max" noStyle>
+                <InputNumber
+                  className="w-full!"
+                  min={0}
+                  precision={0}
+                  controls={false}
+                  placeholder={translate('search', 'to')}
+                />
+              </Form.Item>
+            </div>
+            <CompButton block type="primary" htmlType="submit">
+              {translate('search', 'apply')}
+            </CompButton>
+          </Form>
+        </section>
+      ) : null}
+      {FEATURES.ratingFilter ? (
+        <section className="border-t border-(--app-border) pt-4">
+          <h3 className="mb-3">{translate('search', 'rating')}</h3>
+          <ul className="flex flex-col gap-2">
+            {RATINGS.map((rating) => (
+              <li key={rating}>
+                <button
+                  type="button"
+                  aria-pressed={rating === params.min_rating}
+                  aria-label={`${rating} ${translate('search', 'and_up')}`}
+                  className={optionClass(rating === params.min_rating)}
+                  onClick={() => onChange({ min_rating: rating === params.min_rating ? undefined : rating })}
+                >
+                  <span className="flex items-center gap-0.5">
+                    {STARS.map((star) => (
+                      <Star
+                        key={star}
+                        className={cn('size-4 text-(--app-accent)', star <= rating ? 'fill-current' : null)}
+                      />
+                    ))}
+                    <span className="pl-1">{translate('search', 'and_up')}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <CompButton
         block
         onClick={() =>
           onChange({ category_id: undefined, min_price: undefined, max_price: undefined, min_rating: undefined })
         }
       >
         {translate('search', 'clear')}
-      </Button>
+      </CompButton>
     </div>
   );
 }

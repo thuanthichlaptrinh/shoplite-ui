@@ -1,7 +1,9 @@
 export type TypeCategory = {
   id: number;
   name: string;
-  image_url: string;
+  slug: string;
+  image_url: string | null;
+  children: TypeCategory[];
 };
 
 export type TypeShop = {
@@ -27,14 +29,20 @@ export type TypeProductSummary = {
   name: string;
   image_url: string | null;
   price: number;
-  original_price: number;
-  rating: number;
-  sold_count: number;
   category_id: number;
-  shop_location: string;
+
+  // Shown when the API sends them, each from its own phase on.
+  original_price?: number;
+  rating?: number | null;
+  sold_count?: number;
+  shop_location?: string;
 };
 
 export type TypeProductDetail = TypeProductSummary & {
+  original_price: number;
+  rating: number;
+  sold_count: number;
+  shop_location: string;
   description: string;
   review_count: number;
   images: string[];

@@ -1,7 +1,7 @@
 import { ShoppingCart, Truck } from 'lucide-react';
-import { formatCount, formatPrice } from '@repo/shared';
-import { CompImage } from '@repo/ui';
-import { App, Button, Rate } from 'antd';
+import { formatCount, formatPrice, cn } from '@repo/shared';
+import { CompImage, CompButton } from '@repo/ui';
+import { App, Rate } from 'antd';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { CompQuantityInput } from '@/components/common/comp-quantity-input';
@@ -104,11 +104,12 @@ export function CompProductPurchase({ product, variant, onVariantChange }: CompP
                 aria-pressed={item.id === variant?.id}
                 disabled={item.stock === 0}
                 onClick={() => handleVariant(item)}
-                className={`flex min-h-10 min-w-20 cursor-pointer items-center justify-center gap-2 border bg-(--app-bg-card) px-3 disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={cn(
+                  'flex min-h-10 min-w-20 cursor-pointer items-center justify-center gap-2 border bg-(--app-bg-card) px-3 disabled:cursor-not-allowed disabled:opacity-40',
                   item.id === variant?.id
                     ? 'border-(--app-primary) text-(--app-primary)'
-                    : 'border-(--app-border) hover:border-(--app-primary) hover:text-(--app-primary)'
-                }`}
+                    : 'border-(--app-border) hover:border-(--app-primary) hover:text-(--app-primary)',
+                )}
               >
                 {item.image_url === product.image_url ? null : (
                   <CompImage src={item.image_url} alt="" className="size-6" />
@@ -132,7 +133,7 @@ export function CompProductPurchase({ product, variant, onVariantChange }: CompP
         </dd>
       </dl>
       <div className="flex flex-wrap gap-4 sm:px-5">
-        <Button
+        <CompButton
           size="large"
           color="primary"
           variant="outlined"
@@ -142,8 +143,8 @@ export function CompProductPurchase({ product, variant, onVariantChange }: CompP
           onClick={() => handleAdd(false)}
         >
           {translate('product', 'add_to_cart')}
-        </Button>
-        <Button
+        </CompButton>
+        <CompButton
           size="large"
           type="primary"
           className="h-12! min-w-40"
@@ -151,7 +152,7 @@ export function CompProductPurchase({ product, variant, onVariantChange }: CompP
           onClick={() => handleAdd(true)}
         >
           {translate('product', 'buy_now')}
-        </Button>
+        </CompButton>
       </div>
     </div>
   );

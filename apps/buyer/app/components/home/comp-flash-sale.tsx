@@ -4,7 +4,7 @@ import { CompImage } from '@repo/ui';
 import { Link } from 'react-router';
 import { FLASH_SALE_PRODUCTS } from '@/config/query-setting';
 import { getDiscount } from '@/lib/get-discount';
-import { useProductList } from '@/lib/hooks/product/use-products';
+import { useProductList } from '@/lib/hooks/product/use-product-list';
 import { useCountdown } from '@/lib/hooks/ui/use-countdown';
 import { translate } from '@/locales/translate';
 

@@ -1,13 +1,13 @@
+import { CompLoadError, CompButton } from '@repo/ui';
 import { useLocale } from '@repo/shared';
 import { SlidersHorizontal } from 'lucide-react';
-import { Button, Drawer, Empty, Pagination } from 'antd';
+import { Drawer, Empty, Pagination } from 'antd';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { CompProductFilter } from '@/components/product/comp-product-filter';
 import { CompProductGrid } from '@/components/product/comp-product-grid';
 import { CompSortBar } from '@/components/product/comp-sort-bar';
-import { useProductList } from '@/lib/hooks/product/use-products';
+import { useProductList } from '@/lib/hooks/product/use-product-list';
 import { parseProductSearch, updateProductSearch } from '@/lib/search-params';
 import { translate } from '@/locales/translate';
 import type { TypeProductListParams } from '@/types/type-product';
@@ -44,13 +44,13 @@ export default function SearchPage() {
         {params.keyword ? (
           <h1 className="text-base">{translate('search', 'result_for', { keyword: params.keyword })}</h1>
         ) : null}
-        <Button
+        <CompButton
           className="self-start lg:hidden!"
           icon={<SlidersHorizontal className="size-4" />}
           onClick={() => setFilterOpen(true)}
         >
           {translate('search', 'filters')}
-        </Button>
+        </CompButton>
         <CompSortBar
           sort={params.sort}
           page={params.page}

@@ -1,6 +1,6 @@
-import { formatPrice } from '@repo/shared';
-import { CompImage } from '@repo/ui';
-import { Button, Checkbox } from 'antd';
+import { formatPrice, cn } from '@repo/shared';
+import { CompImage, CompButton } from '@repo/ui';
+import { Checkbox } from 'antd';
 import { Link } from 'react-router';
 import { CompQuantityInput } from '@/components/common/comp-quantity-input';
 import { isAvailable } from '@/lib/cart-summary';
@@ -23,7 +23,7 @@ export function CompCartRow({ line, checked, onCheck }: CompCartRowProps) {
   const { setQuantity, remove } = useCartStore.getState();
 
   return (
-    <li className={`border-t border-(--app-border) px-5 py-4 text-sm ${CART_GRID}`}>
+    <li className={cn('border-t border-(--app-border) px-5 py-4 text-sm', CART_GRID)}>
       <div className="flex min-w-0 items-center gap-3">
         <Checkbox
           checked={checked}
@@ -62,9 +62,9 @@ export function CompCartRow({ line, checked, onCheck }: CompCartRowProps) {
           />
         </div>
         <span className="text-center text-(--app-primary)">{formatPrice(variant.price * quantity)}</span>
-        <Button type="text" onClick={() => remove([variant.id])}>
+        <CompButton type="text" onClick={() => remove([variant.id])}>
           {translate('cart', 'remove')}
-        </Button>
+        </CompButton>
       </div>
     </li>
   );

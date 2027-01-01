@@ -1,4 +1,4 @@
-import { getLocale } from '@repo/shared';
+import { getLocale, slugify } from '@repo/shared';
 import { MOCK_CATEGORIES as CATEGORIES, mockImages } from '@repo/mocks';
 import type { TypeCategory, TypeProductDetail, TypeShop } from '@/types/type-product';
 
@@ -142,7 +142,13 @@ const SHOPS: TypeShop[] = [
 ];
 
 export const listCategories = (): TypeCategory[] =>
-  CATEGORIES.map((category) => ({ ...category, name: category.name[getLocale()] }));
+  CATEGORIES.map(({ id, name, image_url }) => ({
+    id,
+    name: name[getLocale()],
+    slug: slugify(name.vi),
+    image_url,
+    children: [],
+  }));
 
 /** Made-up numbers that stay the same on every load. */
 function pseudo(id: number, max: number): number {

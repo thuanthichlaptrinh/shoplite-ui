@@ -1,10 +1,10 @@
+import { CompLoadError, CompButton } from '@repo/ui';
 import { ShoppingCart, Store } from 'lucide-react';
-import { formatPrice, useLocale } from '@repo/shared';
-import { Button, Checkbox, Empty, Spin } from 'antd';
+import { formatPrice, useLocale, cn } from '@repo/shared';
+import { Checkbox, Empty, Spin } from 'antd';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { CART_GRID, CompCartRow } from '@/components/cart/comp-cart-row';
-import { CompLoadError } from '@/components/common/comp-load-error';
 import { groupByShop, isAvailable, sumLines } from '@/lib/cart-summary';
 import { useCartLines, type TypeCartLine } from '@/lib/hooks/cart/use-cart-lines';
 import { useComingSoon } from '@/lib/hooks/ui/use-coming-soon';
@@ -35,9 +35,9 @@ export default function CartPage() {
         description={translate('cart', 'empty')}
       >
         <Link to="/">
-          <Button type="primary" tabIndex={-1}>
+          <CompButton type="primary" tabIndex={-1}>
             {translate('cart', 'shop_now')}
-          </Button>
+          </CompButton>
         </Link>
       </Empty>
     );
@@ -71,7 +71,7 @@ export default function CartPage() {
   return (
     <div className="flex flex-col gap-3 pt-5">
       <h1 className="text-xl">{translate('cart', 'title')}</h1>
-      <div className={`hidden bg-(--app-bg-card) px-5 py-4 text-sm text-(--app-text-muted) ${CART_GRID}`}>
+      <div className={cn('hidden bg-(--app-bg-card) px-5 py-4 text-sm text-(--app-text-muted)', CART_GRID)}>
         <span>{translate('cart', 'product')}</span>
         <span className="text-center">{translate('cart', 'unit_price')}</span>
         <span className="text-center">{translate('cart', 'quantity')}</span>
@@ -99,17 +99,17 @@ export default function CartPage() {
       ))}
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-3 bg-(--app-bg-card) px-5 py-4 shadow-[0_-4px_10px_rgb(0_0_0/0.06)]">
         {renderSelectAll(lines, selectAllText, selectAllText)}
-        <Button
+        <CompButton
           type="text"
           disabled={selected.length === 0}
           onClick={() => useCartStore.getState().remove(idsOf(selected))}
         >
           {translate('cart', 'remove_selected')}
-        </Button>
+        </CompButton>
         <div className="ml-auto flex flex-wrap items-center gap-4">
           <span>{translate('cart', 'total', { count: total.quantity })}</span>
           <span className="text-2xl text-(--app-primary)">{formatPrice(total.amount)}</span>
-          <Button
+          <CompButton
             type="primary"
             size="large"
             className="min-w-44"
@@ -117,7 +117,7 @@ export default function CartPage() {
             onClick={showComingSoon}
           >
             {translate('cart', 'checkout')}
-          </Button>
+          </CompButton>
         </div>
       </div>
     </div>

@@ -6,9 +6,6 @@ export const en: Translation<typeof vi> = {
     app_name: 'ShopLite',
     tagline: 'ShopLite, everyday shopping',
     retry: 'Try again',
-    load_failed: 'Could not load the data',
-    not_found: 'Page not found',
-    back_home: 'Back to home',
     see_all: 'See all',
     see_more: 'See more',
     coming_soon: 'This feature is being built',
@@ -46,6 +43,7 @@ export const en: Translation<typeof vi> = {
     ends_in: 'Ends in',
     selling_fast: 'Selling fast',
     suggestions: 'Daily discover',
+    empty: 'No products yet',
   },
   search: {
     all_categories: 'All categories',
@@ -71,6 +69,9 @@ export const en: Translation<typeof vi> = {
     next_page: 'Next page',
   },
   product: {
+    not_ready: 'This page is being built',
+    not_ready_hint: 'Prices per option, pictures and the buy button come in a later phase.',
+    keep_browsing: 'See other products',
     reviews: 'Ratings',
     sold: 'Sold',
     shipping: 'Shipping',

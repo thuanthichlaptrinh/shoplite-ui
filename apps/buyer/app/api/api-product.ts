@@ -1,34 +1,44 @@
-import { ApiError } from '@repo/api';
 import type { TypeDataResponse, TypePaginatedResponse } from '@repo/shared';
-import { listCategories, MOCK_PRODUCTS } from '@/mocks/products';
-import { queryProducts } from '@/mocks/query-products';
+import { findCategoryImage } from '@/api/category-image';
+import { httpApi } from '@/api/http-api';
+import { API_ENDPOINT } from '@/config/api-endpoint';
+import { USE_API } from '@/config/env';
+import { mockCatalogApi } from '@/mocks/catalog';
 import type { TypeCategory, TypeProductDetail, TypeProductListParams, TypeProductSummary } from '@/types/type-product';
 
-// The buyer API does not exist yet (tasks M1-API-08, M3-API-05). These functions already have the shape of the
-// real calls, so connecting it means replacing the bodies here and deleting app/mocks.
+/** The pictures are added here, see category-image.ts. */
+const withImage = (category: TypeCategory): TypeCategory => ({
+  ...category,
+  image_url: category.image_url ?? findCategoryImage(category.slug),
+  children: category.children.map(withImage),
+});
 
-/** GET /buyer/categories */
-export async function apiGetCategories(): Promise<TypeDataResponse<TypeCategory[]>> {
-  return { data: listCategories() };
-}
+const realCatalogApi = {
+  categories: async (): Promise<TypeDataResponse<TypeCategory[]>> => {
+    const { data } = await httpApi.get<TypeDataResponse<TypeCategory[]>>(API_ENDPOINT.categories);
+    return { data: data.map(withImage) };
+  },
+  products: (params: TypeProductListParams) =>
+    httpApi.get<TypePaginatedResponse<TypeProductSummary>>(API_ENDPOINT.products, { params }),
+};
 
-/** GET /buyer/products */
-export async function apiGetProductList(
-  params: TypeProductListParams,
-): Promise<TypePaginatedResponse<TypeProductSummary>> {
-  return queryProducts(MOCK_PRODUCTS, params);
-}
+export type TypeCatalogApi = typeof realCatalogApi;
 
-/** GET /buyer/products/{id} */
+/** Set VITE_USE_API=true to use shoplite-api instead of the sample data. */
+const catalogApi: TypeCatalogApi = USE_API ? realCatalogApi : mockCatalogApi;
+
+export const apiGetCategories = catalogApi.categories;
+export const apiGetProductList = catalogApi.products;
+
+/** GET /buyer/products/{id}, from phase 3. Until then FEATURES.productDetail keeps the page from asking. */
 export async function apiGetProductDetail(id: number): Promise<TypeDataResponse<TypeProductDetail>> {
-  const product = MOCK_PRODUCTS.find((item) => item.id === id);
-  if (!product) {
-    throw new ApiError(404, 'NOT_FOUND');
-  }
-  return { data: product };
+  return mockCatalogApi.detail(id);
 }
 
-/** Replaced by GET /buyer/cart, which returns the items with their current price and stock. */
+/**
+ * Replaced in phase 4 by GET /buyer/cart. With the real API there is nothing to put in the cart yet, and what sample
+ * data left behind must not be mixed with real products.
+ */
 export async function apiGetProductsByIds(ids: number[]): Promise<TypeDataResponse<TypeProductDetail[]>> {
-  return { data: MOCK_PRODUCTS.filter((product) => ids.includes(product.id)) };
+  return USE_API ? { data: [] } : mockCatalogApi.byIds(ids);
 }

@@ -1,7 +1,7 @@
 import { ShoppingCart } from 'lucide-react';
 import { formatPrice } from '@repo/shared';
-import { CompImage } from '@repo/ui';
-import { Badge, Button, Empty, Popover } from 'antd';
+import { CompImage, CompButton } from '@repo/ui';
+import { Badge, Empty, Popover } from 'antd';
 import { Link } from 'react-router';
 import { useCartLines } from '@/lib/hooks/cart/use-cart-lines';
 import { translate } from '@/locales/translate';
@@ -37,9 +37,9 @@ export function CompCartPopover() {
         </ul>
         <div className="pt-2 text-right">
           <Link to="/cart">
-            <Button type="primary" tabIndex={-1}>
+            <CompButton type="primary" tabIndex={-1}>
               {translate('header', 'view_cart')}
-            </Button>
+            </CompButton>
           </Link>
         </div>
       </div>

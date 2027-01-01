@@ -1,6 +1,6 @@
 import { CompLocaleSwitch } from '@repo/ui';
 import { Link } from 'react-router';
-import { useCategories } from '@/lib/hooks/product/use-products';
+import { useCategories } from '@/lib/hooks/product/use-categories';
 import { translate } from '@/locales/translate';
 
 const getColumns = () =>

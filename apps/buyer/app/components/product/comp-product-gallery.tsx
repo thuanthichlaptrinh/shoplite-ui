@@ -1,3 +1,4 @@
+import { cn } from '@repo/shared';
 import { CompImage } from '@repo/ui';
 import { useState } from 'react';
 import { translate } from '@/locales/translate';
@@ -22,7 +23,12 @@ export function CompProductGallery({ images, name, variantImage, onSelectImage }
             key={image}
             type="button"
             aria-label={translate('product', 'view_image', { number: position + 1 })}
-            className={`cursor-pointer border-2 ${!variantImage && position === index ? 'border-(--app-primary)' : 'border-transparent hover:border-(--app-primary)'}`}
+            className={cn(
+              'cursor-pointer border-2',
+              !variantImage && position === index
+                ? 'border-(--app-primary)'
+                : 'border-transparent hover:border-(--app-primary)',
+            )}
             onClick={() => {
               setIndex(position);
               onSelectImage();
