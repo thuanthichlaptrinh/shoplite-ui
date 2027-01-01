@@ -1,8 +1,10 @@
-import { Button, Drawer, Tooltip } from 'antd';
+import { cn } from '@repo/shared';
+import { Drawer, Tooltip } from 'antd';
 import { ChevronLeft, ChevronRight, Menu as MenuIcon, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { CompLogo } from '../comp-logo';
+import { CompLogo } from '../logo/comp-logo';
+import { CompButton } from '../button/comp-button';
 
 export type ShellNavItem = {
   to: string;
@@ -71,19 +73,21 @@ export function CompAppShell({ groups, context, search, actions, labels, childre
                       onClick={onNavigate}
                       aria-label={isCollapsed ? label : undefined}
                       aria-current={active ? 'page' : undefined}
-                      className={`relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm ${
+                      className={cn(
+                        'relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm',
                         active
                           ? 'bg-(--app-primary-soft) font-medium text-(--app-primary) hover:text-(--app-primary)'
-                          : 'text-(--app-text-strong) hover:bg-black/4 hover:text-(--app-text-strong)'
-                      }`}
+                          : 'text-(--app-text-strong) hover:bg-black/4 hover:text-(--app-text-strong)',
+                      )}
                     >
-                      <Icon className={`size-5 shrink-0 ${active ? '' : 'text-(--app-text-muted)'}`} />
+                      <Icon className={cn('size-5 shrink-0', active ? '' : 'text-(--app-text-muted)')} />
                       {isCollapsed ? null : <span className="flex-1 truncate">{label}</span>}
                       {count ? (
                         <span
-                          className={`rounded-full bg-(--app-primary) text-center text-xs leading-5 font-medium text-(--app-on-primary) ${
-                            isCollapsed ? 'absolute top-0 right-0 min-w-4.5 px-1 leading-4.5' : 'min-w-5 px-1.5'
-                          }`}
+                          className={cn(
+                            'rounded-full bg-(--app-primary) text-center text-xs leading-5 font-medium text-(--app-on-primary)',
+                            isCollapsed ? 'absolute top-0 right-0 min-w-4.5 px-1 leading-4.5' : 'min-w-5 px-1.5',
+                          )}
                         >
                           {count}
                         </span>
@@ -102,12 +106,13 @@ export function CompAppShell({ groups, context, search, actions, labels, childre
   return (
     <div className="flex min-h-dvh bg-(--app-bg-body)">
       <aside
-        className={`sticky top-0 z-30 hidden h-dvh shrink-0 flex-col border-r border-(--app-border) bg-(--app-bg-sidebar) transition-[width] duration-200 lg:flex ${
-          collapsed ? 'w-19' : 'w-62'
-        }`}
+        className={cn(
+          'sticky top-0 z-30 hidden h-dvh shrink-0 flex-col border-r border-(--app-border) bg-(--app-bg-sidebar) transition-[width] duration-200 lg:flex',
+          collapsed ? 'w-19' : 'w-62',
+        )}
       >
         {renderSidebar(collapsed)}
-        <Button
+        <CompButton
           shape="circle"
           size="small"
           className="absolute! top-5.5 -right-3 z-30"
@@ -128,7 +133,7 @@ export function CompAppShell({ groups, context, search, actions, labels, childre
       </Drawer>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-17 shrink-0 items-center gap-3 border-b border-(--app-border) bg-(--app-bg-card) px-4 lg:px-7">
-          <Button
+          <CompButton
             type="text"
             className="lg:hidden!"
             icon={<MenuIcon className="size-5" />}

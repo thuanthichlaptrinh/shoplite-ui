@@ -1,3 +1,4 @@
+import { cn } from '@repo/shared';
 import type { ReactNode } from 'react';
 
 type CompCardProps = {
@@ -10,7 +11,7 @@ type CompCardProps = {
 
 export function CompCard({ title, hint, extra, className = '', children }: CompCardProps) {
   return (
-    <section className={`min-w-0 rounded-xl border border-(--app-border) bg-(--app-bg-card) p-5 ${className}`}>
+    <section className={cn('min-w-0 rounded-xl border border-(--app-border) bg-(--app-bg-card) p-5', className)}>
       {title ? (
         <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>

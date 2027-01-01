@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import noImageUrl from './assets/no-image.svg';
+import noImageUrl from './no-image.svg';
 
 type CompImageProps = {
   src: string | null | undefined;

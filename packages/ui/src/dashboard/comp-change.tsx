@@ -1,3 +1,4 @@
+import { cn } from '@repo/shared';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 
 type CompChangeProps = {
@@ -19,7 +20,7 @@ export function CompChange({ value, lowerIsBetter = false, text }: CompChangePro
   const color = value === 0 ? 'text-(--app-text-muted)' : isGood ? 'text-(--app-success)' : 'text-(--app-danger)';
 
   return (
-    <span className={`inline-flex items-center gap-0.5 font-medium ${color}`}>
+    <span className={cn('inline-flex items-center gap-0.5 font-medium', color)}>
       <Icon className="size-3.5" />
       {value > 0 ? '+' : ''}
       {text ?? `${value}%`}

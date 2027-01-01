@@ -1,9 +1,8 @@
+import { KEYWORD_MAX_LENGTH } from '@repo/shared';
 import { AutoComplete, Input } from 'antd';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-
-const KEYWORD_MAX_LENGTH = 100;
 
 type CompGlobalSearchProps = {
   placeholder: string;

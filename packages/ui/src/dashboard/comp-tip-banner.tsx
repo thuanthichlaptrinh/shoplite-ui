@@ -1,6 +1,6 @@
-import { Button } from 'antd';
 import { Megaphone } from 'lucide-react';
 import { Link } from 'react-router';
+import { CompButton } from '../button/comp-button';
 
 type CompTipBannerProps = { title: string; text: string; actionLabel: string; to: string };
 
@@ -18,9 +18,9 @@ export function CompTipBanner({ title, text, actionLabel, to }: CompTipBannerPro
         <p className="text-sm opacity-85">{text}</p>
       </div>
       <Link to={to} className="relative">
-        <Button tabIndex={-1} className="border-none font-medium text-(--app-primary)">
+        <CompButton tabIndex={-1} className="border-none font-medium text-(--app-primary)">
           {actionLabel}
-        </Button>
+        </CompButton>
       </Link>
     </section>
   );

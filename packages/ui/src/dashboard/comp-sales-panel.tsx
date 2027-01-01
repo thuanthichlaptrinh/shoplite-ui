@@ -1,6 +1,6 @@
 import { formatPrice, percentChange } from '@repo/shared';
 import type { ReactNode } from 'react';
-import { CompCard } from './comp-card';
+import { CompCard } from '../layout/comp-card';
 import { CompChange } from './comp-change';
 import { CompSalesChart, type SalesChartLabels, type SalesDay } from './comp-sales-chart';
 

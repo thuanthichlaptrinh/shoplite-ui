@@ -1,4 +1,4 @@
-import { changeLocale, LOCALES, useLocale, type Locale } from '@repo/shared';
+import { changeLocale, LOCALES, useLocale, type Locale, cn } from '@repo/shared';
 import { Dropdown } from 'antd';
 import { ChevronDown, Globe } from 'lucide-react';
 
@@ -18,7 +18,7 @@ export function CompLocaleSwitch({ className = '' }: { className?: string }) {
       <button
         type="button"
         aria-label={`Ngôn ngữ / Language: ${NAMES[current]}`}
-        className={`flex cursor-pointer items-center gap-1 hover:opacity-80 ${className}`}
+        className={cn('flex cursor-pointer items-center gap-1 hover:opacity-80', className)}
       >
         <Globe className="size-4" />
         {NAMES[current]}

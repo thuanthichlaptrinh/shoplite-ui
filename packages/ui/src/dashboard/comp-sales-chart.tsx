@@ -1,4 +1,4 @@
-import { formatCount, formatDay, formatPrice } from '@repo/shared';
+import { formatCount, formatDay, formatPrice, cn } from '@repo/shared';
 import { niceCeiling } from './nice-ceiling';
 
 /** `previous_revenue` is the same position in the period before. */
@@ -106,7 +106,7 @@ export function CompSalesChart({ days, labels }: { days: SalesDay[]; labels: Sal
       <div aria-hidden className="flex pt-2 pl-13 text-center text-xs text-(--app-text-muted)">
         {days.map((day, index) => (
           // With 14 days every second label is dropped to leave room.
-          <span key={day.date} className={`flex-1 ${days.length > 7 && index % 2 ? 'invisible' : ''}`}>
+          <span key={day.date} className={cn('flex-1', days.length > 7 && index % 2 ? 'invisible' : null)}>
             {formatDay(day.date)}
           </span>
         ))}

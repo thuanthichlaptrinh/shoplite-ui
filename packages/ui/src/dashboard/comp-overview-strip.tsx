@@ -1,3 +1,4 @@
+import { cn } from '@repo/shared';
 import type { LucideIcon } from 'lucide-react';
 
 const COLORS = {
@@ -48,7 +49,7 @@ export function CompOverviewStrip({ icon: Icon, label, value, totalLabel, parts 
         <ul className="flex flex-wrap gap-x-5 text-xs text-(--app-text-muted)">
           {parts.map((part) => (
             <li key={part.label} className="flex items-center gap-1.5">
-              <span className={`size-2 rounded-full ${COLORS[part.color]}`} />
+              <span className={cn('size-2 rounded-full', COLORS[part.color])} />
               {part.label}: <strong className="font-medium text-(--app-text-strong)">{part.count}</strong>
             </li>
           ))}

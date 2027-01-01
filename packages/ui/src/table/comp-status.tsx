@@ -1,3 +1,4 @@
+import { cn } from '@repo/shared';
 const TONES = {
   neutral: 'bg-(--app-bg-subtle) text-(--app-text-muted)',
   info: 'bg-(--app-primary-soft) text-(--app-primary)',
@@ -11,7 +12,10 @@ export type StatusTone = keyof typeof TONES;
 export function CompStatus({ tone, label }: { tone: StatusTone; label: string }) {
   return (
     <span
-      className={`inline-block rounded-md px-2 py-1.5 text-xs leading-none font-medium whitespace-nowrap ${TONES[tone]}`}
+      className={cn(
+        'inline-block rounded-md px-2 py-1.5 text-xs leading-none font-medium whitespace-nowrap',
+        TONES[tone],
+      )}
     >
       {label}
     </span>

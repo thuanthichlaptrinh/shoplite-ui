@@ -1,5 +1,6 @@
-import { Button, Tooltip, type ButtonProps } from 'antd';
+import { Tooltip, type ButtonProps } from 'antd';
 import type { LucideIcon } from 'lucide-react';
+import { CompButton } from './comp-button';
 
 type CompIconActionProps = Pick<ButtonProps, 'danger' | 'disabled' | 'loading' | 'onClick'> & {
   icon: LucideIcon;
@@ -13,7 +14,7 @@ type CompIconActionProps = Pick<ButtonProps, 'danger' | 'disabled' | 'loading' |
 export function CompIconAction({ icon: Icon, label, target, ...button }: CompIconActionProps) {
   return (
     <Tooltip title={label}>
-      <Button type="text" aria-label={`${label} ${target}`} icon={<Icon className="size-4" />} {...button} />
+      <CompButton type="text" aria-label={`${label} ${target}`} icon={<Icon className="size-4" />} {...button} />
     </Tooltip>
   );
 }
