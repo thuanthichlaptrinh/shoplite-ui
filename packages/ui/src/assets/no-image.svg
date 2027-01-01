@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#f1f2f4"/>
+  <g fill="none" stroke="#b4b9c2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="52" y="48" width="96" height="76" rx="10"/>
+    <circle cx="80" cy="74" r="8"/>
+    <path d="m54 114 28-26 20 18 18-16 26 24"/>
+  </g>
+  <path d="M46 138 154 34" stroke="#f1f2f4" stroke-width="16" stroke-linecap="round"/>
+  <path d="M46 138 154 34" stroke="#b4b9c2" stroke-width="6" stroke-linecap="round"/>
+  <text x="100" y="166" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="500" fill="#8a909b">Chưa có ảnh</text>
+</svg>

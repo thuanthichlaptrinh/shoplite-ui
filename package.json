@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:admin": "turbo run dev --filter=@app/admin",
+    "dev:buyer": "turbo run dev --filter=@app/buyer",
+    "dev:seller": "turbo run dev --filter=@app/seller",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "eslint .",

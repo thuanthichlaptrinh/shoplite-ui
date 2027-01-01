@@ -29,5 +29,20 @@ export default tseslint.config(
       'no-restricted-globals': ['error', { name: 'fetch', message: 'Call the API through app/api.' }],
     },
   },
+  {
+    files: ['apps/*/app/**/*.{ts,tsx}'],
+    ignores: ['apps/*/app/api/**', 'apps/*/app/mocks/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/packages/*', '@repo/*/*'], message: 'Import from @repo/<package>.' },
+            { group: ['@/mocks/*'], message: 'Only app/api may read sample data.' },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 );

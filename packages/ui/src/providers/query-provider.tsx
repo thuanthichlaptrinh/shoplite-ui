@@ -1,4 +1,5 @@
 import { ApiError } from '@repo/api';
+import { subscribeLocale } from '@repo/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
@@ -13,6 +14,9 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Some data, such as category names, comes in the reader's language.
+subscribeLocale(() => queryClient.invalidateQueries());
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;

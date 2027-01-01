@@ -2,14 +2,29 @@
   "name": "@repo/ui",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
   "peerDependencies": {
-    "react": "^19.2.0"
+    "@tanstack/react-query": "^5.108.6",
+    "antd": "^6.5.0",
+    "react": "^19.2.0",
+    "react-router": "8.5.5"
   },
   "devDependencies": {
+    "@tanstack/react-query": "^5.108.6",
     "@types/react": "^19.2.0",
-    "react": "^19.2.0"
+    "antd": "^6.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "8.5.5"
+  },
+  "dependencies": {
+    "@ant-design/cssinjs": "^2.1.2",
+    "@fontsource-variable/roboto": "^6.0.1",
+    "@repo/api": "workspace:*",
+    "@repo/shared": "workspace:*",
+    "lucide-react": "^1.98.0"
   }
 }

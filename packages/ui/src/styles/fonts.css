@@ -1,0 +1,6 @@
+/* Roboto variable: one file holds every weight. Served by the app itself, not by a font CDN. */
+@import '@fontsource-variable/roboto/wght.css';
+
+@theme {
+  --font-sans: 'Roboto Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
