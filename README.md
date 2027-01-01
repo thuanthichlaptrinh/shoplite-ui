@@ -2,7 +2,7 @@
 
 Frontend của ShopLite, một sàn thương mại điện tử thu gọn lấy cảm hứng từ Shopee. Backend nằm ở repo `shoplite-api`.
 
-**Trạng thái:** đã có giao diện của cả ba app, **chạy bằng dữ liệu mẫu, không cần backend**. Đăng ký, đăng nhập, người dùng, role và danh mục nối được API thật.
+**Trạng thái:** đã có giao diện của cả ba app, **chạy bằng dữ liệu mẫu, không cần backend**. Đăng ký, đăng nhập, người dùng, role, danh mục, sản phẩm của admin, trang chủ và tìm kiếm của người mua nối được API thật.
 
 ## Chạy
 
@@ -37,16 +37,17 @@ pnpm dev:admin      # quản trị:   http://localhost:5274
 
 ## Các app
 
-| App           | Ai dùng      | Khi nào                                                                           |
-| ------------- | ------------ | --------------------------------------------------------------------------------- |
-| `apps/admin`  | Quản trị sàn | Đăng nhập, người dùng, role, danh mục nối được API thật; còn lại dùng dữ liệu mẫu |
-| `apps/seller` | Chủ shop     | Đã có giao diện, chờ nối API                                                      |
-| `apps/buyer`  | Người mua    | Đăng ký, đăng nhập nối được API thật; còn lại dùng dữ liệu mẫu                    |
+| App           | Ai dùng      | Khi nào                                                                                              |
+| ------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
+| `apps/admin`  | Quản trị sàn | Đăng nhập, người dùng, role, danh mục, sản phẩm nối được API thật; còn lại dùng dữ liệu mẫu          |
+| `apps/seller` | Chủ shop     | Đã có giao diện, chờ nối API                                                                         |
+| `apps/buyer`  | Người mua    | Đăng ký, đăng nhập, trang chủ, tìm kiếm nối được API thật. Phần chưa có API thì ẩn khi dùng API thật |
 
 Dùng tên, logo và ảnh của riêng mình, không dùng của Shopee.
 
 ## Tài liệu
 
 - [Quy tắc code](docs/structure-rule.md)
+- [Định nghĩa hoàn thành](docs/definition-of-done.md)
 - Trong repo `shoplite-api`, thư mục `docs/`: `database.md`, `api-conventions.md`
 - Repo `shoplite-doc`: đặc tả nghiệp vụ, danh sách màn hình, milestone, task
