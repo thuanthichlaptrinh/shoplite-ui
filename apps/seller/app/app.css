@@ -1,0 +1,24 @@
+@layer theme, base, antd, components, utilities;
+@import 'tailwindcss';
+@import '../../../packages/ui/src/styles/fonts.css';
+@source '../../../packages/ui/src';
+
+:root {
+  /* The logo keeps the brand colour, the controls use a calmer blue. */
+  --app-brand: #ee4f1f;
+  --app-primary: #3366f0;
+  --app-primary-dark: #2450cf;
+  --app-primary-soft: #eaf0ff;
+  --app-on-primary: #ffffff;
+  --app-accent: #ffb400;
+  --app-success: #12935f;
+  --app-warning: #e08700;
+  --app-danger: #d93a3a;
+  --app-bg-body: #ffffff;
+  --app-bg-sidebar: #f8f9fc;
+  --app-bg-card: #ffffff;
+  --app-bg-subtle: #f6f7fb;
+  --app-border: #e8eaf1;
+  --app-text-strong: #1c2233;
+  --app-text-muted: #6b7285;
+}
