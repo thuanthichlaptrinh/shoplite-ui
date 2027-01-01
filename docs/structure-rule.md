@@ -62,7 +62,17 @@ Giới hạn phải bằng đúng giới hạn của API. Lớp CSS chỉ dùng 
 
 Màn hình → hook → `api-<feature>.ts` → `httpApi`. Không gọi `fetch` hay `axios` trong component.
 
-- `api-<feature>.ts` xuất từng hàm: `apiGetProductList`, `apiCreateProduct`.
+- `api-<feature>.ts` gồm các hàm, mỗi hàm một API, chỉ gọi `httpApi`. Trên mỗi hàm ghi mã API của spec và một câu mô tả:
+
+  ```ts
+  /** AD-02-API-02: with the description, and the lock_version a form must start from. */
+  export function apiGetProductDetail(id: number, signal?: AbortSignal): Promise<TypeProductDetailResponse> {
+    return httpApi.get<TypeProductDetailResponse>(API_ENDPOINT.products.detail(id), { signal });
+  }
+  ```
+
+- Kiểu gửi lên và trả về đặt tên trong `types/type-<feature>.ts`: `TypeProductSaveRequest`, `TypeProductListResponse`. Kiểu trả về dựng từ `TypeDataResponse<T>` hoặc `TypePaginatedResponse<T>`. Không viết generic lồng nhau trong file api.
+- Hàm đọc nhận `signal`, hook truyền vào từ `queryFn: ({ signal }) => …`, để request cũ bị hủy khi đổi trang hoặc bộ lọc.
 - Mỗi query một file hook: `use-product-list.ts`, `use-user-detail.ts`.
 - Mutation của một tính năng nằm trong `use-mutation-<feature>.ts`, trả về `mutationCreate`, `mutationUpdate`, `mutationDelete`. Hook nhận `form`, tự báo thành công và đưa lỗi vào đúng ô. Component chỉ lo đóng hộp thoại.
 - Trong `onSuccess`, `onError` gọi `message` thì phải có ngoặc nhọn. `message.success()` là promise chỉ xong khi thông báo biến mất; trả nó về thì mutation chờ thêm 3 giây.
@@ -74,14 +84,9 @@ Màn hình → hook → `api-<feature>.ts` → `httpApi`. Không gọi `fetch` h
 
 ### Khi backend chưa có API
 
-Dữ liệu mẫu nằm trong `app/mocks/`, và **chỉ `app/api/` được import nó** (ESLint kiểm tra). Phần đã có API thật thì `app/api/` chọn giữa API và dữ liệu mẫu theo `VITE_USE_API`. Hàm trong `app/api/` có sẵn kiểu trả về của API thật, nên khi nối chỉ thay thân hàm rồi xóa `mocks/`.
-
-Response có kiểu `TypeDataResponse<T>` hoặc `TypePaginatedResponse<T>`. Dữ liệu mẫu thì bọc bằng `respondData(...)` của `@repo/shared`, không viết tay `{ data: … }`.
-
-Màn đã nối mà API mới có một phần thì **ẩn phần còn lại khi dùng API thật**, không trộn dữ liệu mẫu vào dữ liệu thật:
-
-- App người mua: mỗi phần một dòng trong `app/config/features.ts`. API có phần nào thì đổi dòng đó thành `true`.
-- App admin: `HAS_MARKETPLACE` trong `app/api/api-product.ts`, cho shop, ẩn sản phẩm và số liệu.
+- **Không có chế độ chạy mẫu song song với API.** Phần đã có API thì chỉ gọi API. Muốn có dữ liệu để xem thì thêm vào `prisma/sample-data.ts` của `shoplite-api` rồi chạy seed.
+- **Màn chưa có API nào** thì hàm trong `app/api/` tạm đọc `app/mocks/`, cùng kiểu trả về với spec và bọc bằng `respondData(...)`. Chỉ `app/api/` được import `app/mocks/` (ESLint kiểm tra). Màn đó đặt `CompSampleNotice` ở đầu để không ai tưởng là số thật. Khi có API: thay thân hàm bằng `httpApi`, xóa mẫu.
+- **Màn có API một phần** thì ẩn phần còn lại bằng `app/config/features.ts`. API có phần nào thì đổi dòng đó thành `true`.
 - API trả 422 khi gặp tham số chưa hỗ trợ, nên chỉ gửi những tham số nó đã có.
 
 ## Đăng nhập và quyền

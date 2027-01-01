@@ -9,7 +9,7 @@ Làm đúng `docs/definition-of-done.md`, rồi báo lại:
 
 - Đã đổi gì, mỗi ý một dòng.
 - `pnpm verify` ra sao, số test. Lỗi thì chép nguyên văn.
-- Đã xem màn nào trên trình duyệt, với dữ liệu mẫu hay API thật.
+- Đã xem màn nào trên trình duyệt, với dữ liệu nào.
 - Việc chưa làm hoặc chưa kiểm tra được. Còn mục này thì không được nói là đã xong.
 - Các lệnh commit để người dùng tự chạy: chia nhỏ theo nội dung, mỗi lệnh một khối, kiểu `feat:`, `fix:`, `refactor:`, `docs:`.
 

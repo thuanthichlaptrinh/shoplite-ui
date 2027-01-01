@@ -12,7 +12,7 @@ Chỉ đọc và báo cáo.
    - Component, hàm, constant viết mới mà đã có sẵn.
    - Mutation không làm mới danh sách liên quan; form gửi `lock_version` tải lại thay vì bản lúc mở form.
    - Thiếu trạng thái trống, lỗi, đang tải, thiếu quyền.
-   - Dữ liệu mẫu lẫn vào màn dùng API thật; tham số API chưa hỗ trợ.
+   - Bản mẫu còn sót của phần đã có API; tham số API chưa hỗ trợ.
    - `translate` gọi ngoài lúc render, nên đổi ngôn ngữ mà chữ không đổi.
    - Chữ thiếu ở `en.ts`, nút chỉ có icon mà không có tên đọc.
 3. **Trước khi báo**, mở lại từng `file:line` và thử bác bỏ lỗi đó. Không đứng vững thì bỏ.

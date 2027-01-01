@@ -10,7 +10,7 @@ Chỉ nói "xong" khi mọi dòng áp dụng được đã đạt, với bằng 
 | Đổi giao diện               | Mở màn đó trên trình duyệt, ở chiều rộng 375, 820, 1366. Trang không được cuộn ngang |
 | Đổi chữ                     | Xem cả tiếng Việt và tiếng Anh                                                       |
 | Đổi `api/`, hook, form      | Thử thành công, nhập sai, và lỗi từ API                                              |
-| Màn đã nối API              | Thử cả dữ liệu mẫu và bản build với `VITE_USE_API=true`                              |
+| Màn có API                  | Thử với `shoplite-api` đang chạy và dữ liệu từ seed, gồm cả lúc API tắt              |
 | Đổi component ở `packages/` | Xem lại ít nhất một màn ở mỗi app dùng nó                                            |
 | Refactor                    | Giao diện và hành vi giữ nguyên; so ảnh trước và sau                                 |
 

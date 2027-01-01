@@ -2,11 +2,11 @@
 
 Frontend của ShopLite, một sàn thương mại điện tử thu gọn lấy cảm hứng từ Shopee. Backend nằm ở repo `shoplite-api`.
 
-**Trạng thái:** đã có giao diện của cả ba app, **chạy bằng dữ liệu mẫu, không cần backend**. Đăng ký, đăng nhập, người dùng, role, danh mục, sản phẩm của admin, trang chủ và tìm kiếm của người mua nối được API thật.
+**Trạng thái:** đã có giao diện của cả ba app. App quản trị và app người mua **chạy bằng `shoplite-api`**. App người bán, màn Tổng quan và Shop của quản trị chưa có API nên tạm dùng dữ liệu mẫu.
 
 ## Chạy
 
-Chạy app nào thì dùng lệnh của app đó:
+Bật `shoplite-api` trước: trong repo đó chạy `make init` lần đầu, những lần sau `make up`. Rồi chạy app cần dùng:
 
 ```bash
 pnpm install
@@ -15,9 +15,16 @@ pnpm dev:seller     # người bán:  http://localhost:5275
 pnpm dev:admin      # quản trị:   http://localhost:5274
 ```
 
-**Vào trang quản trị:** chọn một tài khoản mẫu ở màn đăng nhập. "Nhân viên hỗ trợ" có ít quyền hơn, để xem menu và nút đổi theo quyền.
+**Đăng nhập** bằng tài khoản do `db:seed` của `shoplite-api` tạo. Mật khẩu là biến `SEED_…_PASSWORD` trong `compose.yml` hoặc `.env` của repo đó.
 
-**Dùng API thật:** chạy `shoplite-api`, chép `.env.example` thành `.env` trong `apps/admin` hoặc `apps/buyer`, đặt `VITE_USE_API=true` rồi chạy lại app. Tài khoản quản trị đầu tiên do `pnpm db:seed` của `shoplite-api` tạo. Dev server chuyển tiếp `/api` sang `http://127.0.0.1:3000`.
+| Vào đâu   | Email                   | Mật khẩu                                            | Để xem                        |
+| --------- | ----------------------- | --------------------------------------------------- | ----------------------------- |
+| Quản trị  | `admin@shoplite.test`   | `SEED_ADMIN_PASSWORD`, phải đổi ở lần đăng nhập đầu | Mọi chức năng                 |
+| Quản trị  | `vanhanh@shoplite.test` | `SEED_SAMPLE_PASSWORD`                              | Việc hằng ngày, không có role |
+| Quản trị  | `hotro@shoplite.test`   | `SEED_SAMPLE_PASSWORD`                              | Menu và nút ít đi theo quyền  |
+| Người mua | `nguoimua@example.test` | `SEED_SAMPLE_PASSWORD`                              | Hoặc tự đăng ký               |
+
+Dev server chuyển tiếp `/api` sang `http://127.0.0.1:3000`. App người bán không cần backend.
 
 `pnpm verify` chạy format, lint, kiểu, test và build.
 
@@ -37,11 +44,11 @@ pnpm dev:admin      # quản trị:   http://localhost:5274
 
 ## Các app
 
-| App           | Ai dùng      | Khi nào                                                                                              |
-| ------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
-| `apps/admin`  | Quản trị sàn | Đăng nhập, người dùng, role, danh mục, sản phẩm nối được API thật; còn lại dùng dữ liệu mẫu          |
-| `apps/seller` | Chủ shop     | Đã có giao diện, chờ nối API                                                                         |
-| `apps/buyer`  | Người mua    | Đăng ký, đăng nhập, trang chủ, tìm kiếm nối được API thật. Phần chưa có API thì ẩn khi dùng API thật |
+| App           | Ai dùng      | Tình trạng                                            |
+| ------------- | ------------ | ----------------------------------------------------- |
+| `apps/admin`  | Quản trị sàn | Chạy bằng API. Tổng quan và Shop còn dùng dữ liệu mẫu |
+| `apps/seller` | Chủ shop     | Dùng dữ liệu mẫu, chờ API                             |
+| `apps/buyer`  | Người mua    | Chạy bằng API. Chi tiết sản phẩm, giỏ hàng chờ API    |
 
 Dùng tên, logo và ảnh của riêng mình, không dùng của Shopee.
 
