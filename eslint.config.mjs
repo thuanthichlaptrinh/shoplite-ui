@@ -19,6 +19,16 @@ export default tseslint.config(
       'no-restricted-syntax': [
         'error',
         { selector: "JSXAttribute[name.name='style']", message: 'Use Tailwind, props or theme tokens.' },
+        {
+          selector:
+            "Property[key.name=/^on(Success|Error|Settled)$/] > ArrowFunctionExpression > CallExpression[callee.object.name='message']",
+          message:
+            'Use { }: antd messages are promises that end when they disappear, and the mutation would wait for it.',
+        },
+        {
+          selector: "JSXAttribute[name.name='className'] > JSXExpressionContainer > TemplateLiteral",
+          message: 'Join class names with cn() from @repo/shared.',
+        },
       ],
     },
   },
@@ -36,6 +46,13 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
+          paths: [
+            {
+              name: 'antd',
+              importNames: ['Button', 'Modal', 'Table'],
+              message: 'Use CompButton, CompModal or CompTable of @repo/ui.',
+            },
+          ],
           patterns: [
             { group: ['**/packages/*', '@repo/*/*'], message: 'Import from @repo/<package>.' },
             { group: ['@/mocks/*'], message: 'Only app/api may read sample data.' },
