@@ -76,6 +76,8 @@ Màn hình → hook → `api-<feature>.ts` → `httpApi`. Không gọi `fetch` h
 
 Dữ liệu mẫu nằm trong `app/mocks/`, và **chỉ `app/api/` được import nó** (ESLint kiểm tra). Phần đã có API thật thì `app/api/` chọn giữa API và dữ liệu mẫu theo `VITE_USE_API`. Hàm trong `app/api/` có sẵn kiểu trả về của API thật, nên khi nối chỉ thay thân hàm rồi xóa `mocks/`.
 
+Response có kiểu `TypeDataResponse<T>` hoặc `TypePaginatedResponse<T>`. Dữ liệu mẫu thì bọc bằng `respondData(...)` của `@repo/shared`, không viết tay `{ data: … }`.
+
 Màn đã nối mà API mới có một phần thì **ẩn phần còn lại khi dùng API thật**, không trộn dữ liệu mẫu vào dữ liệu thật:
 
 - App người mua: mỗi phần một dòng trong `app/config/features.ts`. API có phần nào thì đổi dòng đó thành `true`.
