@@ -1,4 +1,4 @@
-import { CompLoadError, CompButton } from '@repo/ui';
+import { CompLoadError, CompButton, usePageInRange } from '@repo/ui';
 import { useLocale } from '@repo/shared';
 import { SlidersHorizontal } from 'lucide-react';
 import { Drawer, Empty, Pagination } from 'antd';
@@ -24,6 +24,12 @@ export default function SearchPage() {
     setSearch(updateProductSearch(search, changes));
     setFilterOpen(false);
   };
+  usePageInRange({
+    page: params.page,
+    per_page: params.per_page,
+    total: products.isPlaceholderData ? undefined : meta?.total,
+    onLeave: (page) => setSearch(updateProductSearch(search, { page }), { replace: true }),
+  });
   const filter = <CompProductFilter params={params} onChange={handleChange} />;
 
   return (

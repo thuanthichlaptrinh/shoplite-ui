@@ -1,3 +1,4 @@
+import { MAX_INT4, readKeyword } from '@repo/shared';
 import { FEATURES } from '@/config/features';
 import { PRODUCTS_PER_PAGE } from '@/config/query-setting';
 import { PRODUCT_SORTS, type TypeProductListParams, type TypeProductSort } from '@/types/type-product';
@@ -5,7 +6,7 @@ import { PRODUCT_SORTS, type TypeProductListParams, type TypeProductSort } from 
 function readNumber(search: URLSearchParams, key: string): number | undefined {
   const raw = search.get(key);
   const value = Number(raw);
-  return raw && Number.isInteger(value) && value >= 0 ? value : undefined;
+  return raw && Number.isInteger(value) && value >= 0 && value <= MAX_INT4 ? value : undefined;
 }
 
 const SALES_SORTS: readonly TypeProductSort[] = ['popular', 'best_selling'];
@@ -24,7 +25,7 @@ export function parseProductSearch(
     page: readNumber(search, 'page') || 1,
     per_page: PRODUCTS_PER_PAGE,
     sort: sort ?? (features.salesSort ? 'popular' : 'newest'),
-    keyword: search.get('keyword')?.trim() || undefined,
+    keyword: readKeyword(search),
     category_id: readNumber(search, 'category_id') || undefined,
     min_price: features.priceFilter ? readNumber(search, 'min_price') : undefined,
     max_price: features.priceFilter ? readNumber(search, 'max_price') : undefined,

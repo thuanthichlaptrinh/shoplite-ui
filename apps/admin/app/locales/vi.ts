@@ -12,7 +12,6 @@ export const vi = {
     cancel: 'Hủy',
     edit: 'Sửa',
     delete: 'Xóa',
-    retry: 'Thử lại',
   },
   nav: {
     group_staff: 'Nhân sự',

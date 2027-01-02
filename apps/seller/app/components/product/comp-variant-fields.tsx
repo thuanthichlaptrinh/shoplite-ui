@@ -26,8 +26,11 @@ const NUMBER_PROPS: InputNumberProps<number> = {
   parser: (text) => (text ?? '').replace(/\D/g, '') as unknown as number,
 };
 
-const required = { required: true, message: translateError('validation.required') };
-const priceRule = { type: 'number' as const, min: 1, message: translateError('validation.min_price') };
+/** Called while rendering, so the texts follow the language. */
+const getRules = () => ({
+  required: { required: true, message: translateError('validation.required') },
+  priceRule: { type: 'number' as const, min: 1, message: translateError('validation.min_price') },
+});
 
 type CompVariantFieldsProps = {
   form: FormInstance<TypeProductValues>;
@@ -41,6 +44,7 @@ export function CompVariantFields({ form, soldIds }: CompVariantFieldsProps) {
 }
 
 function SingleVariant() {
+  const { required, priceRule } = getRules();
   return (
     <div className="grid gap-x-4 sm:grid-cols-3">
       <Form.Item name={['variants', 0, 'price']} label={translate('product', 'price')} rules={[required, priceRule]}>
@@ -57,6 +61,7 @@ function SingleVariant() {
 }
 
 function VariantTable({ form, soldIds }: CompVariantFieldsProps) {
+  const { required, priceRule } = getRules();
   const [bulk, setBulk] = useState<{ price: number | null; stock: number | null }>({ price: null, stock: null });
 
   const applyToAll = () => {

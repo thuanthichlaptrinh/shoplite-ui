@@ -1,6 +1,7 @@
 export { ApiError, type ApiErrorDetail } from './api-error';
 export {
   createAuthApi,
+  type AppName,
   type AuthApi,
   type AuthMe,
   type AuthTokens,

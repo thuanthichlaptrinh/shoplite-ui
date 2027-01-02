@@ -35,7 +35,7 @@ export function CompHeader() {
               {translate('header', 'support')}
             </button>
             <CompLocaleSwitch />
-            <CompAccountMenu />
+            <CompAccountMenu variant="text" />
           </div>
         </div>
         <div className="flex items-center gap-3 py-3 lg:items-start lg:gap-10 lg:pt-4 lg:pb-2">
@@ -48,6 +48,9 @@ export function CompHeader() {
           </Link>
           <CompSearchBox key={keyword} initialKeyword={keyword} />
           <CompCartPopover />
+          <div className="lg:hidden">
+            <CompAccountMenu variant="icon" />
+          </div>
         </div>
       </div>
     </header>

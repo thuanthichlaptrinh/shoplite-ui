@@ -9,6 +9,9 @@ const vi = {
     load_failed: 'Không tải được dữ liệu',
     not_found: 'Không tìm thấy trang',
     back_home: 'Về trang chủ',
+    offline: 'Không kết nối được máy chủ',
+    offline_hint: 'Kiểm tra mạng, hoặc đợi một lát rồi thử lại.',
+    crashed: 'Có lỗi xảy ra, vui lòng thử lại',
   },
   leave: {
     title: 'Bỏ các thay đổi chưa lưu?',
@@ -26,6 +29,9 @@ const en: typeof vi = {
     load_failed: 'Could not load the data',
     not_found: 'Page not found',
     back_home: 'Back to home',
+    offline: 'Cannot reach the server',
+    offline_hint: 'Check your connection, or wait a moment and try again.',
+    crashed: 'Something went wrong, please try again',
   },
   leave: {
     title: 'Discard unsaved changes?',

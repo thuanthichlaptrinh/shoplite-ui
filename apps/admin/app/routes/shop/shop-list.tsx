@@ -1,4 +1,12 @@
-import { formatPrice, readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH } from '@repo/shared';
+import {
+  formatPrice,
+  readOneOf,
+  readPositive,
+  updateSearch,
+  useLocale,
+  KEYWORD_MAX_LENGTH,
+  readKeyword,
+} from '@repo/shared';
 import { CompCard, CompOverviewStrip, CompPageHeader, CompLoadError, CompTable, useConfirm } from '@repo/ui';
 import { Input, Tabs } from 'antd';
 import { Wallet } from 'lucide-react';
@@ -25,14 +33,15 @@ export default function ShopListPage() {
     page: readPositive(search, 'page') ?? 1,
     per_page: ROWS_PER_PAGE,
     status: readOneOf(search, 'status', SHOP_STATUSES),
-    keyword: search.get('keyword') ?? undefined,
+    keyword: readKeyword(search),
   };
   const shops = useShopList(params);
   const summary = useShopSummary().data?.data;
   const { mutationSetStatus } = useMutationShop();
   const can = useCan();
 
-  const change = (changes: Record<string, string | number | undefined>) => setSearch(updateSearch(search, changes));
+  const change = (changes: Record<string, string | number | undefined>, options?: { replace: boolean }) =>
+    setSearch(updateSearch(search, changes), options);
 
   // Suspending stops someone's sales, so it is confirmed. Undoing it harms nobody.
   const handleChangeStatus = (shop: TypeShop) => {
@@ -100,7 +109,11 @@ export default function ShopListPage() {
             dataSource={shops.data?.data}
             emptyText={translate('shop', 'empty')}
             minWidth={1000}
-            paging={{ ...params, total: shops.data?.meta.total, onChange: (page) => change({ page }) }}
+            paging={{
+              ...params,
+              total: shops.data?.meta.total,
+              onChange: (page, options) => change({ page }, options),
+            }}
           />
         )}
       </CompCard>

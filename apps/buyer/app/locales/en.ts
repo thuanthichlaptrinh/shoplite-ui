@@ -5,13 +5,13 @@ export const en: Translation<typeof vi> = {
   common: {
     app_name: 'ShopLite',
     tagline: 'ShopLite, everyday shopping',
-    retry: 'Try again',
     see_all: 'See all',
     see_more: 'See more',
     coming_soon: 'This feature is being built',
     sold: '{{count}} sold',
   },
   header: {
+    account: 'Account',
     my_orders: 'My orders',
     logout: 'Sign out',
     seller_channel: 'Seller Centre',
@@ -147,6 +147,7 @@ export const en: Translation<typeof vi> = {
     'validation.required': 'Required',
     'validation.email': 'This is not an email address',
     'validation.min_length': 'At least 8 characters',
+    'validation.format': 'Wrong format',
     'validation.max_length': 'Too long',
     unknown: 'Something went wrong, please try again',
   },

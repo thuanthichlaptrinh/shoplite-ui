@@ -1,6 +1,5 @@
 import { loginPath, useLocale } from '@repo/shared';
 import { CompAppShell, CompGlobalSearch, CompLocaleSwitch, CompModal } from '@repo/ui';
-import { useQueryClient } from '@tanstack/react-query';
 import { Avatar, Dropdown, Result, type MenuProps } from 'antd';
 import { ChevronDown, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
@@ -18,7 +17,6 @@ export const clientLoader = requireStaff;
 export default function LayoutMain() {
   useLocale();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { pathname, search } = useLocation();
   const { user } = useSession();
   const can = useCan();
@@ -34,8 +32,6 @@ export default function LayoutMain() {
 
   const handleSignOut = async () => {
     await session.signOut().catch(() => undefined);
-    // The next person on this computer must not see what this one has loaded.
-    queryClient.clear();
     navigate('/login', { replace: true });
   };
 

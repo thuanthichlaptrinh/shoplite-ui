@@ -1,4 +1,4 @@
-import { readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH } from '@repo/shared';
+import { readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH, readKeyword } from '@repo/shared';
 import { CompCard, CompPageHeader, CompLoadError, CompButton, CompTable } from '@repo/ui';
 import { Input, Select, Tabs } from 'antd';
 import { Plus } from 'lucide-react';
@@ -33,11 +33,12 @@ export default function UserListPage() {
     per_page: ROWS_PER_PAGE,
     status: readOneOf(search, 'status', USER_STATUSES),
     role_id: readPositive(search, 'role_id'),
-    keyword: search.get('keyword') ?? undefined,
+    keyword: readKeyword(search),
   };
   const users = useUserList(params);
   const roles = useRoleList({ enabled: can('role.view') });
-  const change = (changes: Record<string, string | number | undefined>) => setSearch(updateSearch(search, changes));
+  const change = (changes: Record<string, string | number | undefined>, options?: { replace: boolean }) =>
+    setSearch(updateSearch(search, changes), options);
 
   return (
     <>
@@ -98,7 +99,11 @@ export default function UserListPage() {
             dataSource={users.data?.data}
             emptyText={translate('user', 'empty')}
             minWidth={960}
-            paging={{ ...params, total: users.data?.meta.total, onChange: (page) => change({ page }) }}
+            paging={{
+              ...params,
+              total: users.data?.meta.total,
+              onChange: (page, options) => change({ page }, options),
+            }}
           />
         )}
       </CompCard>

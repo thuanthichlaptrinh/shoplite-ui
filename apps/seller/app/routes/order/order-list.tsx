@@ -1,4 +1,4 @@
-import { readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH } from '@repo/shared';
+import { readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH, readKeyword } from '@repo/shared';
 import { CompCard, CompPageHeader, CompLoadError, CompButton, CompTable } from '@repo/ui';
 import { DatePicker, Input, Tabs } from 'antd';
 import dayjs from 'dayjs';
@@ -26,7 +26,7 @@ export default function OrderListPage() {
     page: readPositive(search, 'page') ?? 1,
     per_page: ORDERS_PER_PAGE,
     status: readOneOf(search, 'status', ORDER_STATUSES),
-    keyword: search.get('keyword') ?? undefined,
+    keyword: readKeyword(search),
     from: readDate(search, 'from'),
     to: readDate(search, 'to'),
   };
@@ -34,7 +34,8 @@ export default function OrderListPage() {
   const counts = useOrderSummary().data?.data;
   const hasFilter = Boolean(params.keyword || params.from || params.to);
 
-  const change = (changes: Record<string, string | number | undefined>) => setSearch(updateSearch(search, changes));
+  const change = (changes: Record<string, string | number | undefined>, options?: { replace: boolean }) =>
+    setSearch(updateSearch(search, changes), options);
 
   return (
     <>
@@ -85,7 +86,11 @@ export default function OrderListPage() {
             dataSource={orders.data?.data}
             emptyText={translate('order', 'empty')}
             minWidth={960}
-            paging={{ ...params, total: orders.data?.meta.total, onChange: (page) => change({ page }) }}
+            paging={{
+              ...params,
+              total: orders.data?.meta.total,
+              onChange: (page, options) => change({ page }, options),
+            }}
           />
         )}
       </CompCard>

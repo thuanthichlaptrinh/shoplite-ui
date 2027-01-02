@@ -18,6 +18,9 @@ const queryClient = new QueryClient({
 // Some data, such as category names, comes in the reader's language.
 subscribeLocale(() => queryClient.invalidateQueries());
 
+/** Forgets everything that was loaded. */
+export const clearQueries = () => queryClient.clear();
+
 export function QueryProvider({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

@@ -32,5 +32,7 @@ export function toApiError(error: unknown): ApiError {
 
   const { status, data } = error.response;
   const body = data?.error;
-  return new ApiError(status, body?.code ?? 'HTTP_ERROR', body?.details ?? [], body?.trace_id);
+  // A 5xx without our envelope comes from whatever stands in front of the server, which then could not be reached.
+  const fallback = status >= 500 ? 'NETWORK_ERROR' : 'HTTP_ERROR';
+  return new ApiError(status, body?.code ?? fallback, body?.details ?? [], body?.trace_id);
 }

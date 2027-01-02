@@ -1,12 +1,14 @@
 import { Empty, Table, type TableProps } from 'antd';
 import { translateUi } from '../locales/texts';
+import { usePageInRange } from './use-page-in-range';
 
 type Paging = {
   page: number;
   per_page: number;
   /** undefined while loading. */
   total: number | undefined;
-  onChange: (page: number) => void;
+  /** `replace` when the page did not exist, so that the back button does not return to it. */
+  onChange: (page: number, options?: { replace: boolean }) => void;
 };
 
 type CompTableProps<T> = Omit<TableProps<T>, 'pagination' | 'locale' | 'scroll'> & {
@@ -25,11 +27,18 @@ const toPagination = ({ page, per_page, total, onChange }: Paging): TableProps['
   total,
   showSizeChanger: false,
   showTotal: (count) => translateUi('common', 'total', { count }),
-  onChange,
+  onChange: (next) => onChange(next),
 });
 
 /** The table of every list. Columns come from `components/tables/columns`. */
 export function CompTable<T extends object>({ minWidth, emptyText, paging, rowsPerPage, ...props }: CompTableProps<T>) {
+  usePageInRange({
+    page: paging?.page ?? 1,
+    per_page: paging?.per_page ?? 1,
+    // While the next page loads, `total` is still the one of the page before.
+    total: props.loading ? undefined : paging?.total,
+    onLeave: (page) => paging?.onChange(page, { replace: true }),
+  });
   const localPagination = rowsPerPage
     ? { pageSize: rowsPerPage, hideOnSinglePage: true, showSizeChanger: false }
     : (false as const);

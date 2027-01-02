@@ -2,13 +2,13 @@ export const vi = {
   common: {
     app_name: 'ShopLite',
     tagline: 'ShopLite, mua sắm mỗi ngày',
-    retry: 'Thử lại',
     see_all: 'Xem tất cả',
     see_more: 'Xem thêm',
     coming_soon: 'Chức năng này đang được xây dựng',
     sold: 'Đã bán {{count}}',
   },
   header: {
+    account: 'Tài khoản',
     my_orders: 'Đơn của tôi',
     logout: 'Đăng xuất',
     seller_channel: 'Kênh người bán',
@@ -144,6 +144,7 @@ export const vi = {
     'validation.required': 'Không được để trống',
     'validation.email': 'Email chưa đúng',
     'validation.min_length': 'Cần ít nhất 8 ký tự',
+    'validation.format': 'Chưa đúng định dạng',
     'validation.max_length': 'Quá dài',
     unknown: 'Có lỗi xảy ra, vui lòng thử lại',
   },

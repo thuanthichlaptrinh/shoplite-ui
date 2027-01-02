@@ -9,12 +9,12 @@ export type HttpAuth = {
   onForbidden: () => void;
 };
 
-type Options = { baseURL: string; auth?: HttpAuth };
+type Options = { baseURL: string; headers?: Record<string, string>; auth?: HttpAuth };
 type RetriableConfig = InternalAxiosRequestConfig & { isRetry?: boolean };
 
 /** Each method resolves with the response body. With `auth`, an expired access token is renewed unnoticed. */
-export function createHttpApi({ baseURL, auth }: Options) {
-  const client = axios.create({ baseURL, withCredentials: true });
+export function createHttpApi({ baseURL, headers, auth }: Options) {
+  const client = axios.create({ baseURL, headers, withCredentials: true });
 
   client.interceptors.request.use((config) => {
     const token = auth?.getToken();

@@ -13,7 +13,6 @@ export const en: Translation<typeof vi> = {
     delete: 'Delete',
     search: 'Search',
     reset: 'Reset',
-    retry: 'Try again',
     all: 'All',
     see_all: 'See all',
     actions: 'Actions',

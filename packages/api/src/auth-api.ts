@@ -25,9 +25,12 @@ export type AuthApi = {
   changePassword: (token: string, payload: ChangePasswordPayload) => Promise<Data<AuthTokens>>;
 };
 
-export function createAuthApi(baseURL: string): AuthApi {
+/** Which site is asking. The server keeps one refresh cookie for each, because browsers share cookies between ports. */
+export type AppName = 'admin' | 'seller' | 'buyer';
+
+export function createAuthApi(baseURL: string, app: AppName): AuthApi {
   // Without `auth`: a 401 here means "wrong password" or "sign in again", never "renew the token".
-  const http = createHttpApi({ baseURL });
+  const http = createHttpApi({ baseURL, headers: { 'X-App': app } });
   const url = (path: string) => `/api/v1/auth/${path}`;
   const bearer = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } });
 

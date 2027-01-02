@@ -16,7 +16,6 @@ export const en: Translation<typeof vi> = {
     cancel: 'Cancel',
     edit: 'Edit',
     delete: 'Delete',
-    retry: 'Try again',
   },
   nav: {
     group_staff: 'People',

@@ -64,4 +64,22 @@ describe('createAuthSession', () => {
     expect(session.getState().status).toBe('guest');
     expect(session.http.getToken()).toBeNull();
   });
+
+  it('follows when another tab signs out', async () => {
+    const listeners: ((event: Partial<StorageEvent>) => void)[] = [];
+    vi.stubGlobal('window', {
+      addEventListener: (_: string, listener: (typeof listeners)[number]) => listeners.push(listener),
+    });
+    const onSignedOut = vi.fn();
+    const session = createAuthSession({ api: createApi(), onSignedOut });
+    vi.unstubAllGlobals();
+    await session.signIn({ email: '', password: '' });
+
+    listeners.forEach((tell) => tell({ key: 'shoplite-locale', newValue: null }));
+    expect(session.getState().status).toBe('signedIn');
+    listeners.forEach((tell) => tell({ key: 'shoplite-session', newValue: null }));
+    expect(session.getState().status).toBe('guest');
+    expect(session.http.getToken()).toBeNull();
+    expect(onSignedOut).toHaveBeenCalledOnce();
+  });
 });

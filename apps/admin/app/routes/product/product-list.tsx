@@ -1,4 +1,12 @@
-import { formatNumber, readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH } from '@repo/shared';
+import {
+  formatNumber,
+  readOneOf,
+  readPositive,
+  updateSearch,
+  useLocale,
+  KEYWORD_MAX_LENGTH,
+  readKeyword,
+} from '@repo/shared';
 import {
   CompCard,
   CompOverviewStrip,
@@ -36,7 +44,7 @@ export default function ProductListPage() {
   const params = {
     page: readPositive(search, 'page') ?? 1,
     per_page: ROWS_PER_PAGE,
-    keyword: search.get('keyword') ?? undefined,
+    keyword: readKeyword(search),
     category_id: readPositive(search, 'category_id'),
     ...(FEATURES.marketplace
       ? { tab: readOneOf(search, 'tab', PRODUCT_TABS) ?? 'all', shop_id: readPositive(search, 'shop_id') }
@@ -47,7 +55,8 @@ export default function ProductListPage() {
   const shops = useShopNames(MARKETPLACE).data?.data;
   const { mutationDelete, mutationLoad, mutationSetHidden } = useMutationProduct();
 
-  const change = (changes: Record<string, string | number | undefined>) => setSearch(updateSearch(search, changes));
+  const change = (changes: Record<string, string | number | undefined>, options?: { replace: boolean }) =>
+    setSearch(updateSearch(search, changes), options);
 
   const handleEdit = (product: TypeProduct) =>
     mutationLoad.mutate(product, { onSuccess: ({ data }) => setFormTarget(data) });
@@ -166,7 +175,11 @@ export default function ProductListPage() {
             dataSource={products.data?.data}
             emptyText={translate('product', 'empty')}
             minWidth={1000}
-            paging={{ ...params, total: products.data?.meta.total, onChange: (page) => change({ page }) }}
+            paging={{
+              ...params,
+              total: products.data?.meta.total,
+              onChange: (page, options) => change({ page }, options),
+            }}
           />
         )}
       </CompCard>

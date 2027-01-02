@@ -21,6 +21,11 @@ export default tseslint.config(
         { selector: "JSXAttribute[name.name='style']", message: 'Use Tailwind, props or theme tokens.' },
         {
           selector:
+            ':matches(Program, ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator > :matches(ObjectExpression, ArrayExpression) CallExpression[callee.name=/^translate/]:not(:function *)',
+          message: 'Translate while rendering: a text kept in a constant stays in the old language.',
+        },
+        {
+          selector:
             "Property[key.name=/^on(Success|Error|Settled)$/] > ArrowFunctionExpression > CallExpression[callee.object.name='message']",
           message:
             'Use { }: antd messages are promises that end when they disappear, and the mutation would wait for it.',

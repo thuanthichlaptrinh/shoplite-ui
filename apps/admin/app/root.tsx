@@ -1,11 +1,12 @@
 import { useLocale } from '@repo/shared';
-import { AntdProvider, FONT_PRELOADS, QueryProvider, CompButton } from '@repo/ui';
-import { Result, Spin } from 'antd';
+import { AntdProvider, FONT_PRELOADS, QueryProvider, CompAppError } from '@repo/ui';
+import { Spin } from 'antd';
 import type { ReactNode } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import './app.css';
 import { antdTheme } from '@/config/antd-config';
-import { translate, translateError } from '@/locales/translate';
+import { translate } from '@/locales/translate';
+import type { Route } from './+types/root';
 
 export function Layout({ children }: { children: ReactNode }) {
   const locale = useLocale();
@@ -41,12 +42,6 @@ export function HydrateFallback() {
   return <Spin className="block! py-24 text-center" />;
 }
 
-export function ErrorBoundary() {
-  return (
-    <Result
-      status="error"
-      title={translateError('unknown')}
-      extra={<CompButton onClick={() => window.location.reload()}>{translate('common', 'retry')}</CompButton>}
-    />
-  );
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  return <CompAppError error={error} />;
 }

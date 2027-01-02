@@ -10,7 +10,6 @@ export const vi = {
     delete: 'Xóa',
     search: 'Tìm kiếm',
     reset: 'Đặt lại',
-    retry: 'Thử lại',
     all: 'Tất cả',
     see_all: 'Xem tất cả',
     actions: 'Thao tác',

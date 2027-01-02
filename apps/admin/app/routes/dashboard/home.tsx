@@ -16,9 +16,11 @@ import { ClipboardList, LayoutGrid, Package, Search, Store } from 'lucide-react'
 import { useState } from 'react';
 import { CompSampleNotice } from '@/components/common/comp-sample-notice';
 import { columnShopPerformance } from '@/components/tables/columns/column-shop';
+import { FEATURES } from '@/config/features';
 import { useDashboard } from '@/lib/hooks/dashboard/use-dashboard';
 import { translate } from '@/locales/translate';
 import type { TypeDashboard } from '@/types/type-dashboard';
+import type { TypeProductTab } from '@/types/type-product';
 
 const TOP_SHOPS_PAGE_SIZE = 6;
 
@@ -42,6 +44,9 @@ const getTip = (newShops: number) =>
         to: '/products',
       };
 
+/** No link until the product list can tell them apart. */
+const toProducts = (tab: TypeProductTab) => (FEATURES.marketplace ? `/products?tab=${tab}` : undefined);
+
 const getCards = ({ counts }: TypeDashboard): CountCard[] => [
   {
     title: translate('dashboard', 'card_orders'),
@@ -63,8 +68,8 @@ const getCards = ({ counts }: TypeDashboard): CountCard[] => [
     title: translate('dashboard', 'card_products'),
     icon: Package,
     items: [
-      { label: translate('dashboard', 'visible'), count: counts.products_visible, to: '/products?tab=visible' },
-      { label: translate('dashboard', 'hidden'), count: counts.products_hidden, to: '/products?tab=hidden' },
+      { label: translate('dashboard', 'visible'), count: counts.products_visible, to: toProducts('visible') },
+      { label: translate('dashboard', 'hidden'), count: counts.products_hidden, to: toProducts('hidden') },
     ],
   },
   {

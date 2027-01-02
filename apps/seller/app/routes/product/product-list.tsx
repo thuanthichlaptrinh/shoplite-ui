@@ -1,4 +1,4 @@
-import { readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH } from '@repo/shared';
+import { readOneOf, readPositive, updateSearch, useLocale, KEYWORD_MAX_LENGTH, readKeyword } from '@repo/shared';
 import { CompCard, CompPageHeader, CompLoadError, CompButton, CompTable } from '@repo/ui';
 import { Input, Select, Tabs } from 'antd';
 import { Plus } from 'lucide-react';
@@ -34,7 +34,7 @@ export default function ProductListPage() {
     per_page: PRODUCTS_PER_PAGE,
     tab: readOneOf(search, 'tab', PRODUCT_TABS) ?? 'all',
     sort: readOneOf(search, 'sort', PRODUCT_SORTS) ?? '-updated_at',
-    keyword: search.get('keyword') ?? undefined,
+    keyword: readKeyword(search),
     category_id: readPositive(search, 'category_id'),
   } as const;
   const products = useProductList(params);
@@ -42,7 +42,8 @@ export default function ProductListPage() {
   const categories = useCategories().data?.data;
   const { togglePublished, confirmRemove, publishingId } = useProductActions();
 
-  const change = (changes: Record<string, string | number | undefined>) => setSearch(updateSearch(search, changes));
+  const change = (changes: Record<string, string | number | undefined>, options?: { replace: boolean }) =>
+    setSearch(updateSearch(search, changes), options);
   const categoryNames = useMemo(() => new Map(categories?.map(({ id, name }) => [id, name])), [categories]);
 
   return (
@@ -112,7 +113,11 @@ export default function ProductListPage() {
             expandable={{ expandedRowRender: renderVariants, rowExpandable: (product) => product.option_name !== '' }}
             emptyText={translate('product', 'empty')}
             minWidth={960}
-            paging={{ ...params, total: products.data?.meta.total, onChange: (page) => change({ page }) }}
+            paging={{
+              ...params,
+              total: products.data?.meta.total,
+              onChange: (page, options) => change({ page }, options),
+            }}
           />
         )}
       </CompCard>

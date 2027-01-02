@@ -10,6 +10,8 @@ type Options = {
   api: AuthApi;
   /** Also reads what the user may do. Needed by the admin site only. */
   withPermissions?: boolean;
+  /** The session is over, here or in another tab. What was loaded for this person must not be seen by the next. */
+  onSignedOut?: () => void;
 };
 
 /** Remembers that there was a session, so visitors who never signed in cost no request. Holds no secret. */
@@ -44,7 +46,7 @@ const exclusively = async (work: () => Promise<string | null>): Promise<string |
   typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request(MARKER, work) : work();
 
 /** Who is signed in. The access token stays in this closure: not in storage, where any script could read it. */
-export function createAuthSession({ api, withPermissions = false }: Options) {
+export function createAuthSession({ api, withPermissions = false, onSignedOut }: Options) {
   let state: SessionState = { status: 'unknown', user: null };
   let token: string | null = null;
   let refreshing: Promise<string | null> | null = null;
@@ -59,9 +61,22 @@ export function createAuthSession({ api, withPermissions = false }: Options) {
   };
 
   const clear = () => {
+    const wasSignedIn = state.status === 'signedIn';
     token = null;
     setState({ status: 'guest', user: null });
+    if (wasSignedIn) {
+      onSignedOut?.();
+    }
   };
+
+  // The browser tells the other tabs when the marker goes. A null key means that all of the storage was emptied.
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', ({ key, newValue }) => {
+      if (state.status === 'signedIn' && newValue === null && (key === MARKER || key === null)) {
+        clear();
+      }
+    });
+  }
 
   const accept = async ({ access_token, user }: AuthTokens): Promise<AuthMe> => {
     const me = withPermissions ? (await api.me(access_token)).data : { ...user, permissions: [] };
