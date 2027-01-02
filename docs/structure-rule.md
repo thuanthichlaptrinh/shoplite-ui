@@ -67,9 +67,9 @@ Màn hình → hook → `api-<feature>.ts` → `httpApi`. Không gọi `fetch` h
 - `api-<feature>.ts` gồm các hàm, mỗi hàm một API, chỉ gọi `httpApi`. Trên mỗi hàm ghi mã API của spec và một câu mô tả:
 
   ```ts
-  /** AD-02-API-02: with the description, and the lock_version a form must start from. */
-  export function apiGetProductDetail(id: number, signal?: AbortSignal): Promise<TypeProductDetailResponse> {
-    return httpApi.get<TypeProductDetailResponse>(API_ENDPOINT.products.detail(id), { signal });
+  /** AD-02-API-08: the numbers on top of the list. */
+  export function apiGetProductSummary(signal?: AbortSignal): Promise<TypeProductSummaryResponse> {
+    return httpApi.get<TypeProductSummaryResponse>(API_ENDPOINT.products.summary, { signal });
   }
   ```
 

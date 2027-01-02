@@ -26,3 +26,12 @@ Console của trình duyệt không được có lỗi mới. Không xóa test h
 | Xong một task                        | `task-db/tasks.md`                                |                                                 |
 | Component dùng chung, cách viết code |                                                   | `docs/structure-rule.md`                        |
 | Biến môi trường                      |                                                   | `.env.example`, `README.md`                     |
+
+## Review
+
+**Làm xong mà chưa review thì chưa tính là hoàn thành.** Sau khi mọi kiểm tra đã xanh:
+
+1. Đọc lại **toàn bộ** thay đổi, kể cả file mới: `git diff HEAD` và `git ls-files --others --exclude-standard`. Dùng skill `review-change`.
+2. Chỗ nào nghi ngờ thì viết test hoặc chạy thử để chứng minh, không đoán.
+3. Sửa lỗi tìm được, rồi chạy lại các kiểm tra.
+4. Khi báo kết quả, ghi đã tìm thấy gì và đã sửa gì.
