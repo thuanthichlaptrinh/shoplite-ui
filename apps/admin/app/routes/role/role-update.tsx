@@ -19,7 +19,8 @@ export default function RoleUpdatePage({ params }: Route.ComponentProps) {
   if (role.error instanceof ApiError && [400, 404].includes(role.error.status)) {
     return <NotFoundPage />;
   }
-  if (role.isError || groups.isError) {
+  // Not isError: that is also true when reloading fails later, and would take away what is being typed.
+  if (role.isLoadingError || groups.isLoadingError) {
     return <CompLoadError onRetry={() => void Promise.all([role.refetch(), groups.refetch()])} />;
   }
   if (!role.data || !groups.data) {

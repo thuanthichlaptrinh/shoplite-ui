@@ -11,7 +11,6 @@ import { CompCard, CompOverviewStrip, CompPageHeader, CompLoadError, CompTable, 
 import { Input, Tabs } from 'antd';
 import { Wallet } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { CompSampleNotice } from '@/components/common/comp-sample-notice';
 import { columnShops } from '@/components/tables/columns/column-shop';
 import { FEATURES } from '@/config/features';
 import { ROWS_PER_PAGE } from '@/config/query-setting';
@@ -61,7 +60,6 @@ export default function ShopListPage() {
   return (
     <>
       <CompPageHeader title={translate('shop', 'title')} />
-      <CompSampleNotice />
       <CompOverviewStrip
         icon={Wallet}
         label={translate('shop', 'revenue_30')}

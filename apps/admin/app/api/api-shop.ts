@@ -1,32 +1,26 @@
-import { respondData } from '@repo/shared';
-import { listShopNames, listShops, setShopStatus, summarizeShops } from '@/mocks/marketplace';
+import { httpApi } from '@/api/http-api';
+import { API_ENDPOINT } from '@/config/api-endpoint';
 import type {
   TypeShopListParams,
   TypeShopListResponse,
-  TypeShopNamesResponse,
   TypeShopStatus,
   TypeShopStatusResponse,
   TypeShopSummaryResponse,
 } from '@/types/type-shop';
 
-// Sample data: shoplite-api does not have this yet. Connecting it means replacing the body with a call to httpApi.
-
-/** GET /admin/shops */
-export async function apiGetShopList(params: TypeShopListParams): Promise<TypeShopListResponse> {
-  return listShops(params);
+/** AD-04-API-01: one page of shops, newest first unless sorted. */
+export function apiGetShopList(params: TypeShopListParams, signal?: AbortSignal): Promise<TypeShopListResponse> {
+  return httpApi.get<TypeShopListResponse>(API_ENDPOINT.shops.list, { params, signal });
 }
 
-/** GET /admin/shops/summary */
-export async function apiGetShopSummary(): Promise<TypeShopSummaryResponse> {
-  return respondData(summarizeShops());
+/** AD-04-API-02, AD-04-API-03: suspend a shop, or open it again. */
+export function apiSetShopStatus(id: number, status: TypeShopStatus): Promise<TypeShopStatusResponse> {
+  return httpApi.post<TypeShopStatusResponse>(
+    API_ENDPOINT.shops.action(id, status === 'SUSPENDED' ? 'suspend' : 'activate'),
+  );
 }
 
-/** POST /admin/shops/{id}/suspend and /activate */
-export async function apiSetShopStatus(id: number, status: TypeShopStatus): Promise<TypeShopStatusResponse> {
-  return respondData(setShopStatus(id, status));
-}
-
-/** Choices of the shop filter on the product list. */
-export async function apiGetShopNames(): Promise<TypeShopNamesResponse> {
-  return respondData(listShopNames());
+/** AD-04-API-04: the number of shops in each status, and their sales. */
+export function apiGetShopSummary(signal?: AbortSignal): Promise<TypeShopSummaryResponse> {
+  return httpApi.get<TypeShopSummaryResponse>(API_ENDPOINT.shops.summary, { signal });
 }

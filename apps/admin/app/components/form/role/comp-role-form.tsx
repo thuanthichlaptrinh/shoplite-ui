@@ -1,6 +1,6 @@
 import { CompCard, useRevalidateOnLocale, CompLeaveGuard, CompButton, useConfirm } from '@repo/ui';
 import { Alert, Form, Input } from 'antd';
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   ROLE_NAME_MAX_LENGTH,
@@ -24,7 +24,10 @@ type Props = {
 };
 
 /** Mount it with the loaded role: the form reads it once. */
-export function CompRoleForm({ editing, groups }: Props) {
+export function CompRoleForm({ editing: latest, groups }: Props) {
+  // A background reload must not replace lock_version under what is being typed, or the change of someone else would be
+  // overwritten without a warning.
+  const [editing] = useState(latest);
   const confirm = useConfirm();
   const navigate = useNavigate();
   const can = useCan();

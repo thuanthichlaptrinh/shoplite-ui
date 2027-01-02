@@ -1,9 +1,8 @@
-import { ApiError } from '@repo/api';
 import dayjs from 'dayjs';
 import type { TypeDashboard, TypePeriodTotals } from '@/types/type-dashboard';
-import type { TypeShop, TypeShopListParams, TypeShopStatus, TypeShopSummary } from '@/types/type-shop';
+import type { TypeShopStatus } from '@/types/type-shop';
 
-// Stands in for the shop and dashboard APIs of the admin (M3, M4). Reloading the page puts everything back.
+// Stands in for the dashboard API of the admin (M4).
 
 const NEW_SHOP_DAYS = 7;
 const SHOPS_SHOWN = 12;
@@ -15,15 +14,6 @@ const pseudo = (seed: number): number => {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
   return value - Math.floor(value);
 };
-
-const notFound = () => new ApiError(404, 'NOT_FOUND');
-
-function paginate<T>(rows: T[], page: number, per_page: number) {
-  return {
-    data: rows.slice((page - 1) * per_page, page * per_page),
-    meta: { total: rows.length, page, per_page, total_pages: Math.ceil(rows.length / per_page) },
-  };
-}
 
 // --- shops ------------------------------------------------------------------
 
@@ -47,7 +37,7 @@ const SHOP_SEEDS: [string, string, number, boolean?][] = [
 
 type StoredShop = { id: number; name: string; location: string; status: TypeShopStatus; created_at: string };
 
-let shops: StoredShop[] = SHOP_SEEDS.map(([name, location, age, suspended], index) => ({
+const shops: StoredShop[] = SHOP_SEEDS.map(([name, location, age, suspended], index) => ({
   id: index + 1,
   name,
   location,
@@ -78,51 +68,6 @@ function sumSales(shopId: number, from: number, to: number) {
   }
   return { orders, revenue };
 }
-
-function toShop(shop: StoredShop): TypeShop {
-  const sales = sumSales(shop.id, 0, 30);
-  return {
-    ...shop,
-    owner_email: `shop${shop.id}@example.test`,
-    product_count: PRODUCT_COUNTS[shop.id - 1] ?? 0,
-    order_count: sales.orders,
-    revenue: sales.revenue,
-  };
-}
-
-export function listShops({ page, per_page, status, keyword }: TypeShopListParams) {
-  const needle = keyword?.toLowerCase();
-  const found = shops
-    .filter((shop) => (!status || shop.status === status) && (!needle || shop.name.toLowerCase().includes(needle)))
-    .map(toShop)
-    .sort((a, b) => b.created_at.localeCompare(a.created_at));
-  return paginate(found, page, per_page);
-}
-
-export function summarizeShops(): TypeShopSummary {
-  const count = (status: TypeShopStatus) => shops.filter((shop) => shop.status === status).length;
-  return {
-    total: shops.length,
-    ACTIVE: count('ACTIVE'),
-    SUSPENDED: count('SUSPENDED'),
-    revenue: shops.reduce((sum, shop) => sum + sumSales(shop.id, 0, 30).revenue, 0),
-  };
-}
-
-export function setShopStatus(id: number, status: TypeShopStatus): TypeShop {
-  const shop = shops.find((item) => item.id === id);
-  if (!shop) {
-    throw notFound();
-  }
-  if (shop.status === status) {
-    throw new ApiError(409, 'INVALID_STATE_TRANSITION');
-  }
-  const next = { ...shop, status };
-  shops = shops.map((item) => (item.id === id ? next : item));
-  return toShop(next);
-}
-
-export const listShopNames = () => shops.map(({ id, name }) => ({ id, name }));
 
 // --- products and categories ---------------------------------------------
 
@@ -156,15 +101,15 @@ function periodTotals(from: number, to: number): TypePeriodTotals {
 }
 
 export function buildDashboard(dayCount: number): TypeDashboard {
-  const shopCounts = summarizeShops();
+  const countShops = (status: TypeShopStatus) => shops.filter((shop) => shop.status === status).length;
   const productCount = PRODUCT_COUNTS.reduce((sum, count) => sum + count, 0);
 
   return {
     counts: {
       orders_to_confirm: 46,
       orders_shipping: 128,
-      shops_active: shopCounts.ACTIVE,
-      shops_suspended: shopCounts.SUSPENDED,
+      shops_active: countShops('ACTIVE'),
+      shops_suspended: countShops('SUSPENDED'),
       products_visible: productCount - HIDDEN_PRODUCTS,
       products_hidden: HIDDEN_PRODUCTS,
       categories_root: CATEGORIES.root,

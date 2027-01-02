@@ -6,6 +6,6 @@ import type { TypeShopListParams } from '@/types/type-shop';
 export const useShopList = (params: TypeShopListParams) =>
   useQuery({
     queryKey: [QUERY_KEY.getShopList, params],
-    queryFn: () => apiGetShopList(params),
+    queryFn: ({ signal }) => apiGetShopList(params, signal),
     placeholderData: keepPreviousData,
   });

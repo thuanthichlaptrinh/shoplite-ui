@@ -10,6 +10,11 @@ export const API_ENDPOINT = {
     detail: (id: number) => `/api/v1/admin/products/${id}`,
     action: (id: number, action: 'hide' | 'unhide') => `/api/v1/admin/products/${id}/${action}`,
   },
+  shops: {
+    list: '/api/v1/admin/shops',
+    summary: '/api/v1/admin/shops/summary',
+    action: (id: number, action: 'suspend' | 'activate') => `/api/v1/admin/shops/${id}/${action}`,
+  },
   users: {
     list: '/api/v1/admin/users',
     detail: (id: number) => `/api/v1/admin/users/${id}`,

@@ -21,6 +21,7 @@ export type TypeShopListParams = {
   per_page: number;
   status?: TypeShopStatus;
   keyword?: string;
+  sort?: 'name';
 };
 
 export type TypeShopSummary = Record<TypeShopStatus, number> & { total: number; revenue: number };
@@ -28,4 +29,3 @@ export type TypeShopSummary = Record<TypeShopStatus, number> & { total: number; 
 export type TypeShopListResponse = TypePaginatedResponse<TypeShop>;
 export type TypeShopSummaryResponse = TypeDataResponse<TypeShopSummary>;
 export type TypeShopStatusResponse = TypeDataResponse<TypeShop>;
-export type TypeShopNamesResponse = TypeDataResponse<Pick<TypeShop, 'id' | 'name'>[]>;
