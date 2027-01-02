@@ -5,7 +5,8 @@ import type { ReactNode } from 'react';
 
 const MAX_RETRIES = 2;
 
-const queryClient = new QueryClient({
+/** For route loaders. Components use the hooks of TanStack Query. */
+export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       // A 4xx answer will not change by asking again.

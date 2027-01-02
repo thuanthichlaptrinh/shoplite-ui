@@ -1,15 +1,15 @@
-import { useLocale } from '@repo/shared';
+import { loginPath, useLocale } from '@repo/shared';
 import { CompAppShell, CompGlobalSearch, CompLocaleSwitch, CompButton } from '@repo/ui';
-import { useQueryClient } from '@tanstack/react-query';
 import { Alert, Avatar, Dropdown, Tooltip, type MenuProps } from 'antd';
 import { ChevronDown, ExternalLink, LogOut, Plus, Store } from 'lucide-react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
+import { session } from '@/api/session';
 import { getNavigation } from '@/config/navigation';
 import { BUYER_URL } from '@/config/urls';
 import { requireSeller } from '@/lib/auth/require-seller';
+import { useSession } from '@/lib/auth/use-session';
 import { useOrderSummary } from '@/lib/hooks/order/use-order-summary';
 import { useShop } from '@/lib/hooks/shop/use-shop';
-import { useSessionStore } from '@/lib/store/session-store';
 import { translate } from '@/locales/translate';
 
 export const clientLoader = requireSeller;
@@ -23,10 +23,21 @@ function useCurrentEntry(): string {
 export default function LayoutMain() {
   useLocale();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const { pathname, search } = useLocation();
+  const { user } = useSession();
   const shop = useShop().data?.data;
   const counts = useOrderSummary().data?.data;
   const current = useCurrentEntry();
+
+  // The session ended while a page was open.
+  if (!user) {
+    return <Navigate replace to={loginPath(pathname + search)} />;
+  }
+
+  const handleSignOut = async () => {
+    await session.signOut().catch(() => undefined);
+    navigate('/login', { replace: true });
+  };
 
   const accountMenu: MenuProps = {
     items: [
@@ -35,16 +46,13 @@ export default function LayoutMain() {
         icon: <ExternalLink className="size-4" />,
         label: <a href={BUYER_URL}>{translate('nav', 'view_site')}</a>,
       },
-      { key: 'logout', icon: <LogOut className="size-4" />, label: translate('nav', 'logout') },
+      {
+        key: 'logout',
+        icon: <LogOut className="size-4" />,
+        label: translate('nav', 'logout'),
+        onClick: handleSignOut,
+      },
     ],
-    onClick: ({ key }) => {
-      if (key === 'logout') {
-        useSessionStore.getState().signOut();
-        // The next person on this computer must not see this shop's data.
-        queryClient.clear();
-        navigate('/login');
-      }
-    },
   };
 
   return (

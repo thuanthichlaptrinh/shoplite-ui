@@ -4,7 +4,6 @@ import { Avatar, Spin } from 'antd';
 import { MapPin, Store } from 'lucide-react';
 import { useState } from 'react';
 import { CompShopForm } from '@/components/shop/comp-shop-form';
-import { useProductSummary } from '@/lib/hooks/product/use-product-summary';
 import { useShop } from '@/lib/hooks/shop/use-shop';
 import { translate } from '@/locales/translate';
 import type { TypeShop, TypeShopSaveRequest } from '@/types/type-shop';
@@ -12,18 +11,24 @@ import type { TypeShop, TypeShopSaveRequest } from '@/types/type-shop';
 export default function ShopPage() {
   useLocale();
   const query = useShop();
+  const [formKey, setFormKey] = useState(0);
 
-  if (query.isError) {
+  // Not isError: that is also true when reloading fails later, and would take away what is being typed.
+  if (query.isLoadingError) {
     return <CompLoadError onRetry={query.refetch} />;
   }
   const shop = query.data?.data;
-  // The key gives the form a fresh start, and the new lock_version, after every save.
-  return shop ? <ShopProfile key={shop.lock_version} shop={shop} /> : <Spin className="py-40" />;
+  // The key gives the form a fresh start, and the new lock_version, after a save. Not after every reload of the data.
+  return shop ? (
+    <ShopProfile key={formKey} shop={shop} onDone={() => setFormKey((key) => key + 1)} />
+  ) : (
+    <Spin className="py-40" />
+  );
 }
 
-function ShopProfile({ shop }: { shop: TypeShop }) {
+function ShopProfile({ shop, onDone }: { shop: TypeShop; onDone: () => void }) {
+  const [opened] = useState(shop);
   const [values, setValues] = useState<TypeShopSaveRequest>(shop);
-  const selling = useProductSummary().data?.data.selling;
   const isActive = shop.status === 'ACTIVE';
 
   return (
@@ -31,7 +36,7 @@ function ShopProfile({ shop }: { shop: TypeShop }) {
       <CompPageHeader title={translate('shop', 'title')} />
       <div className="grid items-start gap-4 xl:grid-cols-[1fr_22rem]">
         <CompCard>
-          <CompShopForm shop={shop} onValuesChange={setValues} />
+          <CompShopForm shop={opened} onDone={onDone} onValuesChange={setValues} />
         </CompCard>
         <CompCard title={translate('shop', 'preview')}>
           <div className="flex items-center gap-4">
@@ -46,8 +51,6 @@ function ShopProfile({ shop }: { shop: TypeShop }) {
           </div>
           <p className="py-4 text-sm break-words whitespace-pre-line">{values.description}</p>
           <dl className="grid grid-cols-[1fr_auto] gap-y-3 border-t border-(--app-border) pt-4 text-sm">
-            <dt className="text-(--app-text-muted)">{translate('shop', 'products')}</dt>
-            <dd>{selling}</dd>
             <dt className="text-(--app-text-muted)">{translate('shop', 'status')}</dt>
             <dd>
               <CompStatus

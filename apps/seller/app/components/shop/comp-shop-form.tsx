@@ -1,3 +1,4 @@
+import { ApiError } from '@repo/api';
 import { useRevalidateOnLocale, CompButton } from '@repo/ui';
 import { Form, Input, Select } from 'antd';
 import { SHOP_NAME_MAX_LENGTH, SHOP_DESCRIPTION_MAX_LENGTH, SHOP_LOCATION_OPTIONS } from '@/components/shop/constants';
@@ -6,13 +7,19 @@ import { translate, translateError } from '@/locales/translate';
 import type { TypeShop, TypeShopSaveRequest } from '@/types/type-shop';
 
 type CompShopFormProps = {
-  /** null opens a new shop. */
+  /** The shop as it was when the form was opened. null opens a new one. */
   shop: TypeShop | null;
-  onSaved?: () => void;
+  /** Saved, or there is no point in going on with this form. */
+  onDone?: () => void;
   onValuesChange?: (values: TypeShopSaveRequest) => void;
 };
 
-export function CompShopForm({ shop, onSaved, onValuesChange }: CompShopFormProps) {
+/** The shop was changed, or opened, somewhere else. */
+const isOutdated = (error: Error): boolean =>
+  error instanceof ApiError &&
+  error.details.some(({ rule }) => rule === 'optimistic_lock' || rule === 'shop_already_opened');
+
+export function CompShopForm({ shop, onDone, onValuesChange }: CompShopFormProps) {
   const [form] = Form.useForm<TypeShopSaveRequest>();
   const { mutationCreate, mutationUpdate } = useMutationShop(form);
   useRevalidateOnLocale(form);
@@ -20,10 +27,18 @@ export function CompShopForm({ shop, onSaved, onValuesChange }: CompShopFormProp
 
   const handleFinish = (values: TypeShopSaveRequest) => {
     const payload = { ...values, name: values.name.trim(), description: values.description?.trim() ?? '' };
+    const options = {
+      onSuccess: onDone,
+      onError: (error: Error) => {
+        if (isOutdated(error)) {
+          onDone?.();
+        }
+      },
+    };
     if (shop) {
-      mutationUpdate.mutate({ payload: { ...payload, lock_version: shop.lock_version } }, { onSuccess: onSaved });
+      mutationUpdate.mutate({ payload: { ...payload, lock_version: shop.lock_version } }, options);
     } else {
-      mutationCreate.mutate({ payload }, { onSuccess: onSaved });
+      mutationCreate.mutate({ payload }, options);
     }
   };
 

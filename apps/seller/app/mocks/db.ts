@@ -3,9 +3,9 @@ import { getLocale } from '@repo/shared';
 import dayjs from 'dayjs';
 import type { TypeOrder, TypeOrderHistory, TypeOrderStatus } from '@/types/type-order';
 import type { TypeCategory, TypeProduct } from '@/types/type-product';
-import type { TypeShop } from '@/types/type-shop';
 
-// An in-memory stand-in for the seller API. Reloading the page puts everything back.
+// An in-memory stand-in for the product and order APIs of the seller, the same for every shop. Reloading the page puts
+// everything back.
 
 export const listCategories = (): TypeCategory[] =>
   MOCK_CATEGORIES.map(({ id, name }) => ({ id, name: name[getLocale()] }));
@@ -285,26 +285,8 @@ for (const order of orders) {
   }
 }
 
-export const SAMPLE_SHOP: TypeShop = {
-  id: 1,
-  name: 'Tiệm Nhà Mây',
-  description: 'Đồ dùng hằng ngày, phụ kiện và quà tặng. Gửi hàng trong 24 giờ.',
-  location: 'Hà Nội',
-  status: 'ACTIVE',
-  lock_version: 0,
-  created_at: dayjs().subtract(8, 'month').toISOString(),
-};
-
 export const db = {
-  shop: null as TypeShop | null,
   products,
   orders,
   nextId: 5000,
 };
-
-/** Signs in as an owner with a shop full of data, or as someone who has not opened one. */
-export function startMockSession(hasShop: boolean): void {
-  db.shop = hasShop ? { ...SAMPLE_SHOP } : null;
-  db.products = hasShop ? products : [];
-  db.orders = hasShop ? orders : [];
-}

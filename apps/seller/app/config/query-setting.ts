@@ -1,5 +1,7 @@
 export const PRODUCTS_PER_PAGE = 10;
 export const ORDERS_PER_PAGE = 10;
+/** Milliseconds. */
+export const SHOP_STALE_TIME = 60_000;
 
 export const QUERY_KEY = {
   getShop: 'getShop',

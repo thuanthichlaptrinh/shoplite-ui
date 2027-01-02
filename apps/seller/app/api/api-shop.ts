@@ -1,6 +1,5 @@
-import { respondData } from '@repo/shared';
-import { db } from '@/mocks/db';
-import { notFound, staleVersion } from '@/mocks/fail';
+import { httpApi } from '@/api/http-api';
+import { API_ENDPOINT } from '@/config/api-endpoint';
 import type {
   TypeShopResponse,
   TypeShopSaveRequest,
@@ -8,28 +7,17 @@ import type {
   TypeShopUpdateRequest,
 } from '@/types/type-shop';
 
-// The seller API does not exist yet. Every function in app/api has the shape of the real call and reads app/mocks,
-// so connecting it means replacing the bodies and deleting app/mocks.
-
-/** GET /seller/shop. `null` when the user has not opened one. */
-export async function apiGetShop(): Promise<TypeShopResponse> {
-  return respondData(db.shop);
+/** SE-02-API-01: the shop of the signed-in person. `null` when they have not opened one. */
+export function apiGetShop(signal?: AbortSignal): Promise<TypeShopResponse> {
+  return httpApi.get<TypeShopResponse>(API_ENDPOINT.shop, { signal });
 }
 
-/** POST /seller/shop */
-export async function apiOpenShop(payload: TypeShopSaveRequest): Promise<TypeShopSaveResponse> {
-  db.shop = { ...payload, id: db.nextId++, status: 'ACTIVE', lock_version: 0, created_at: new Date().toISOString() };
-  return respondData(db.shop);
+/** SE-02-API-02: open a shop. The role SELLER comes with the next access token. */
+export function apiOpenShop(body: TypeShopSaveRequest): Promise<TypeShopSaveResponse> {
+  return httpApi.post<TypeShopSaveResponse>(API_ENDPOINT.shop, body);
 }
 
-/** PUT /seller/shop */
-export async function apiUpdateShop(payload: TypeShopUpdateRequest): Promise<TypeShopSaveResponse> {
-  if (!db.shop) {
-    throw notFound();
-  }
-  if (db.shop.lock_version !== payload.lock_version) {
-    throw staleVersion();
-  }
-  db.shop = { ...db.shop, ...payload, lock_version: payload.lock_version + 1 };
-  return respondData(db.shop);
+/** SE-02-API-03: update the shop. 409 when it was changed somewhere else first. */
+export function apiUpdateShop(body: TypeShopUpdateRequest): Promise<TypeShopSaveResponse> {
+  return httpApi.put<TypeShopSaveResponse>(API_ENDPOINT.shop, body);
 }

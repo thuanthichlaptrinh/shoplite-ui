@@ -21,7 +21,7 @@ export { CompLeaveGuard } from './modal/comp-leave-guard';
 export { CompModal } from './modal/comp-modal';
 export { useConfirm } from './modal/use-confirm';
 export { AntdProvider } from './providers/antd-provider';
-export { clearQueries, QueryProvider } from './providers/query-provider';
+export { clearQueries, queryClient, QueryProvider } from './providers/query-provider';
 export { FONT_PRELOADS } from './styles/font-preloads';
 export { CompStatus, type StatusTone } from './table/comp-status';
 export { CompTable } from './table/comp-table';

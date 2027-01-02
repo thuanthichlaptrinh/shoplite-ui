@@ -1,10 +1,13 @@
-import { useLocale } from '@repo/shared';
-import { CompLocaleSwitch, CompLogo, CompButton } from '@repo/ui';
-import { Alert, Divider, Form, Input } from 'antd';
-import { BarChart3, ClipboardCheck, PackagePlus, Store, UserPlus } from 'lucide-react';
+import { ApiError, type LoginPayload } from '@repo/api';
+import { readReturnPath, useLocale } from '@repo/shared';
+import { CompLocaleSwitch, CompLogo, CompButton, useRevalidateOnLocale } from '@repo/ui';
+import { Alert, Form, Input } from 'antd';
+import { BarChart3, ClipboardCheck, PackagePlus } from 'lucide-react';
 import { useState } from 'react';
-import { redirect, useNavigate } from 'react-router';
-import { useSessionStore } from '@/lib/store/session-store';
+import { redirect, useNavigate, useSearchParams } from 'react-router';
+import { session } from '@/api/session';
+import { BUYER_URL } from '@/config/urls';
+import { getErrorMessage } from '@/lib/errors';
 import { translate, translateError } from '@/locales/translate';
 
 const getPoints = () =>
@@ -14,31 +17,36 @@ const getPoints = () =>
     { icon: BarChart3, text: translate('login', 'point_reports') },
   ] as const;
 
-const getSamples = () =>
-  [
-    {
-      account: 'owner',
-      icon: Store,
-      title: translate('login', 'sample_owner'),
-      hint: translate('login', 'sample_owner_hint'),
-    },
-    {
-      account: 'newcomer',
-      icon: UserPlus,
-      title: translate('login', 'sample_new'),
-      hint: translate('login', 'sample_new_hint'),
-    },
-  ] as const;
-
-export function clientLoader() {
-  return useSessionStore.getState().account ? redirect('/') : null;
+export async function clientLoader({ request }: { request: Request }) {
+  const { user } = await session.restore();
+  return user && !user.must_change_password ? redirect(readReturnPath(new URL(request.url).searchParams)) : null;
 }
 
 export default function LoginPage() {
   useLocale();
   const navigate = useNavigate();
-  const signIn = useSessionStore((state) => state.signIn);
-  const [showNotReady, setShowNotReady] = useState(false);
+  const [search] = useSearchParams();
+  const [form] = Form.useForm<LoginPayload>();
+  const [error, setError] = useState<unknown>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  useRevalidateOnLocale(form);
+
+  const handleFinish = async (values: LoginPayload) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const user = await session.signIn(values);
+      if (user.must_change_password) {
+        await session.signOut().catch(() => undefined);
+        throw new ApiError(403, 'PASSWORD_CHANGE_REQUIRED');
+      }
+      navigate(readReturnPath(search), { replace: true });
+    } catch (cause) {
+      setError(cause);
+      form.resetFields(['password']);
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="flex min-h-dvh flex-col bg-(--app-bg-card)">
@@ -69,7 +77,7 @@ export default function LoginPage() {
         </section>
         <section className="w-full max-w-104 rounded-lg bg-(--app-bg-card) p-7 shadow-lg">
           <h2 className="pb-5 text-xl font-medium">{translate('login', 'title')}</h2>
-          <Form layout="vertical" requiredMark={false} onFinish={() => setShowNotReady(true)}>
+          <Form form={form} layout="vertical" requiredMark={false} onFinish={handleFinish}>
             <Form.Item
               name="email"
               label={translate('login', 'email')}
@@ -87,33 +95,17 @@ export default function LoginPage() {
             >
               <Input.Password size="large" autoComplete="current-password" />
             </Form.Item>
-            {showNotReady ? (
-              <Alert className="mb-4" showIcon type="info" title={translate('login', 'not_ready')} />
-            ) : null}
-            <CompButton block size="large" type="primary" htmlType="submit">
+            {error ? <Alert className="mb-4" showIcon type="error" title={getErrorMessage(error)} /> : null}
+            <CompButton block size="large" type="primary" htmlType="submit" loading={isLoading}>
               {translate('login', 'submit')}
             </CompButton>
           </Form>
-          <Divider plain>{translate('login', 'or_sample')}</Divider>
-          <div className="flex flex-col gap-3">
-            {getSamples().map(({ account, icon: Icon, title, hint }) => (
-              <button
-                key={account}
-                type="button"
-                onClick={() => {
-                  signIn(account);
-                  navigate('/');
-                }}
-                className="flex cursor-pointer items-center gap-4 rounded-md border border-(--app-border) p-3 text-left hover:border-(--app-primary)"
-              >
-                <Icon className="size-6 text-(--app-primary)" />
-                <span>
-                  <span className="block font-medium">{title}</span>
-                  <span className="text-sm text-(--app-text-muted)">{hint}</span>
-                </span>
-              </button>
-            ))}
-          </div>
+          <p className="pt-5 text-center text-(--app-text-muted)">
+            {translate('login', 'no_account')}{' '}
+            <a href={`${BUYER_URL}/register`} className="font-medium text-(--app-primary)">
+              {translate('login', 'register')}
+            </a>
+          </p>
         </section>
       </div>
     </div>
