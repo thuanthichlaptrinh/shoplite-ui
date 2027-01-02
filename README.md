@@ -2,7 +2,7 @@
 
 Frontend của ShopLite, một sàn thương mại điện tử thu gọn lấy cảm hứng từ Shopee. Backend nằm ở repo `shoplite-api`.
 
-**Trạng thái:** đã có giao diện của cả ba app. App quản trị và app người mua **chạy bằng `shoplite-api`**. App người bán, màn Tổng quan và Shop của quản trị chưa có API nên tạm dùng dữ liệu mẫu.
+**Trạng thái:** đã có giao diện của cả ba app. Phần đã nối `shoplite-api`: toàn bộ app quản trị trừ Tổng quan; app người mua tới tìm kiếm; app người bán có đăng nhập, mở shop, hồ sơ shop. Phần còn lại dùng dữ liệu mẫu và có ghi rõ trên màn.
 
 ## Chạy
 
@@ -17,14 +17,15 @@ pnpm dev:admin      # quản trị:   http://localhost:5274
 
 **Đăng nhập** bằng tài khoản do `db:seed` của `shoplite-api` tạo. Mật khẩu là biến `SEED_…_PASSWORD` trong `compose.yml` hoặc `.env` của repo đó.
 
-| Vào đâu   | Email                   | Mật khẩu                                            | Để xem                        |
-| --------- | ----------------------- | --------------------------------------------------- | ----------------------------- |
-| Quản trị  | `admin@shoplite.test`   | `SEED_ADMIN_PASSWORD`, phải đổi ở lần đăng nhập đầu | Mọi chức năng                 |
-| Quản trị  | `vanhanh@shoplite.test` | `SEED_SAMPLE_PASSWORD`                              | Việc hằng ngày, không có role |
-| Quản trị  | `hotro@shoplite.test`   | `SEED_SAMPLE_PASSWORD`                              | Menu và nút ít đi theo quyền  |
-| Người mua | `nguoimua@example.test` | `SEED_SAMPLE_PASSWORD`                              | Hoặc tự đăng ký               |
+| Vào đâu   | Email                   | Mật khẩu                                            | Để xem                                                 |
+| --------- | ----------------------- | --------------------------------------------------- | ------------------------------------------------------ |
+| Quản trị  | `admin@shoplite.test`   | `SEED_ADMIN_PASSWORD`, phải đổi ở lần đăng nhập đầu | Mọi chức năng                                          |
+| Quản trị  | `vanhanh@shoplite.test` | `SEED_SAMPLE_PASSWORD`                              | Việc hằng ngày, không có role                          |
+| Quản trị  | `hotro@shoplite.test`   | `SEED_SAMPLE_PASSWORD`                              | Menu và nút ít đi theo quyền                           |
+| Người bán | `chushop@example.test`  | `SEED_SAMPLE_PASSWORD`                              | Đã có shop                                             |
+| Người mua | `nguoimua@example.test` | `SEED_SAMPLE_PASSWORD`                              | Hoặc tự đăng ký. Chưa có shop, nên dùng để thử mở shop |
 
-Mở được cả ba app ở `localhost` hoặc `shoplite.localhost`. Dev server chuyển tiếp `/api` sang `http://127.0.0.1:3000`. App người bán không cần backend.
+Mở được cả ba app ở `localhost` hoặc `shoplite.localhost`. Dev server chuyển tiếp `/api` sang `http://127.0.0.1:3000`.
 
 `pnpm verify` chạy format, lint, kiểu, test và build.
 
@@ -44,11 +45,11 @@ Mở được cả ba app ở `localhost` hoặc `shoplite.localhost`. Dev serve
 
 ## Các app
 
-| App           | Ai dùng      | Tình trạng                                            |
-| ------------- | ------------ | ----------------------------------------------------- |
-| `apps/admin`  | Quản trị sàn | Chạy bằng API. Tổng quan và Shop còn dùng dữ liệu mẫu |
-| `apps/seller` | Chủ shop     | Dùng dữ liệu mẫu, chờ API                             |
-| `apps/buyer`  | Người mua    | Chạy bằng API. Chi tiết sản phẩm, giỏ hàng chờ API    |
+| App           | Ai dùng      | Tình trạng                                                         |
+| ------------- | ------------ | ------------------------------------------------------------------ |
+| `apps/admin`  | Quản trị sàn | Chạy bằng API. Tổng quan còn dùng dữ liệu mẫu                      |
+| `apps/seller` | Chủ shop     | Đăng nhập, shop chạy bằng API. Sản phẩm, đơn hàng dùng dữ liệu mẫu |
+| `apps/buyer`  | Người mua    | Chạy bằng API. Chi tiết sản phẩm, giỏ hàng chờ API                 |
 
 Dùng tên, logo và ảnh của riêng mình, không dùng của Shopee.
 

@@ -83,11 +83,11 @@ Màn hình → hook → `api-<feature>.ts` → `httpApi`. Không gọi `fetch` h
 - URL khai báo ở `config/api-endpoint.ts`, query key ở `config/query-setting.ts`.
 - Dữ liệu từ API nằm trong TanStack Query, không chép sang state khác. Zustand chỉ dùng cho state chung nhiều màn, ví dụ giỏ hàng tạm ở `apps/buyer/app/lib/store/cart-store.ts`.
 - Mutation xong thì invalidate danh sách liên quan, kể cả khi lỗi.
-- Form sửa gửi `lock_version` của lần đọc lúc mở form, không lấy bản mới tải lại.
+- Form sửa gửi `lock_version` của lần đọc lúc mở form, không lấy bản mới tải lại. Dữ liệu tự tải lại khi quay lại tab, nên không lấy `lock_version` làm `key` và không thay form bằng `CompLoadError` theo `isError`: chữ đang gõ sẽ mất. Mẫu: `shop-profile.tsx`.
 
 ### Khi backend chưa có API
 
-- **Không có chế độ chạy mẫu song song với API.** Phần đã có API thì chỉ gọi API. Muốn có dữ liệu để xem thì thêm vào `prisma/sample-data.ts` của `shoplite-api` rồi chạy seed.
+- **Không có chế độ chạy mẫu song song với API.** Phần đã có API thì chỉ gọi API. Muốn có dữ liệu để xem thì thêm vào `prisma/seeds/<module>.data.ts` của `shoplite-api` rồi chạy seed.
 - **Màn chưa có API nào** thì hàm trong `app/api/` tạm đọc `app/mocks/`, cùng kiểu trả về với spec và bọc bằng `respondData(...)`. Chỉ `app/api/` được import `app/mocks/` (ESLint kiểm tra). Màn đó đặt `CompSampleNotice` ở đầu để không ai tưởng là số thật. Khi có API: thay thân hàm bằng `httpApi`, xóa mẫu.
 - **Màn có API một phần** thì ẩn phần còn lại bằng `app/config/features.ts`. API có phần nào thì đổi dòng đó thành `true`.
 - API trả 422 khi gặp tham số chưa hỗ trợ, nên chỉ gửi những tham số nó đã có.
@@ -99,6 +99,7 @@ Phần chung nằm ở `createAuthSession` của `@repo/api`. Mỗi app tạo m�
 - **Access token chỉ nằm trong bộ nhớ.** Không ghi token hay mật khẩu vào `localStorage`, `sessionStorage`, log.
 - **Tự đổi token:** `httpApi` gặp `UNAUTHENTICATED` thì đổi token rồi gửi lại một lần. Màn hình không phải làm gì. Mỗi lúc chỉ một tab đổi token, vì server coi token dùng hai lần là bị đánh cắp.
 - **Chặn trang:** admin dùng `requireStaff` ở layout, và khai báo quyền của trang trong `config/page-access.ts`. Trang mới mà quên khai báo thì ai vào được admin cũng thấy.
+- **App người bán** dùng `requireSeller`: chưa có shop thì chỉ vào được `/open-shop`; vừa mở shop thì tự đổi token để nhận vai trò `SELLER`. Loader đọc dữ liệu bằng `queryClient.fetchQuery`, cùng `queryOptions` với hook.
 - **Ẩn nút, ẩn menu:** `useCan()('role.manage')`. Việc này chỉ để gọn giao diện; server luôn kiểm tra lại.
 - **Quay lại trang cũ sau khi đăng nhập:** dùng `loginPath` và `readReturnPath` của `@repo/shared`, đã chặn địa chỉ dẫn ra ngoài.
 - **Mỗi app một phiên:** `createAuthApi(url, 'admin')` gửi header `X-App`, nên mở hai app trên cùng trình duyệt không làm văng nhau.
