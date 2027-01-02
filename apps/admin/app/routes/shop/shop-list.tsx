@@ -12,7 +12,6 @@ import { Input, Tabs } from 'antd';
 import { Wallet } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { columnShops } from '@/components/tables/columns/column-shop';
-import { FEATURES } from '@/config/features';
 import { ROWS_PER_PAGE } from '@/config/query-setting';
 import { useCan } from '@/lib/auth/use-session';
 import { useMutationShop } from '@/lib/hooks/shop/use-mutation-shop';
@@ -99,7 +98,7 @@ export default function ShopListPage() {
             loading={shops.isPending || shops.isPlaceholderData}
             columns={columnShops({
               canModerate: can('shop.moderate'),
-              canViewProducts: FEATURES.marketplace && can('product.view'),
+              canViewProducts: can('product.view'),
               changingId: mutationSetStatus.isPending ? mutationSetStatus.variables.shop.id : null,
               onViewProducts: (shop) => navigate(`/products?shop_id=${shop.id}`),
               onChangeStatus: handleChangeStatus,

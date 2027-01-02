@@ -6,7 +6,6 @@ export const PERMISSIONS = [
   'category.view',
   'category.manage',
   'product.view',
-  'product.manage',
   'product.moderate',
   'shop.view',
   'shop.moderate',

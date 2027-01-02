@@ -16,7 +16,6 @@ import { ClipboardList, LayoutGrid, Package, Search, Store } from 'lucide-react'
 import { useState } from 'react';
 import { CompSampleNotice } from '@/components/common/comp-sample-notice';
 import { columnShopPerformance } from '@/components/tables/columns/column-shop';
-import { FEATURES } from '@/config/features';
 import { useDashboard } from '@/lib/hooks/dashboard/use-dashboard';
 import { translate } from '@/locales/translate';
 import type { TypeDashboard } from '@/types/type-dashboard';
@@ -44,8 +43,7 @@ const getTip = (newShops: number) =>
         to: '/products',
       };
 
-/** No link until the product list can tell them apart. */
-const toProducts = (tab: TypeProductTab) => (FEATURES.marketplace ? `/products?tab=${tab}` : undefined);
+const toProducts = (tab: TypeProductTab) => `/products?tab=${tab}`;
 
 const getCards = ({ counts }: TypeDashboard): CountCard[] => [
   {

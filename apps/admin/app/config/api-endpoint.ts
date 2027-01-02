@@ -7,7 +7,6 @@ export const API_ENDPOINT = {
   products: {
     list: '/api/v1/admin/products',
     summary: '/api/v1/admin/products/summary',
-    detail: (id: number) => `/api/v1/admin/products/${id}`,
     action: (id: number, action: 'hide' | 'unhide') => `/api/v1/admin/products/${id}/${action}`,
   },
   shops: {
