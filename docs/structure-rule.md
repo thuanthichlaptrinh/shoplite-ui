@@ -36,6 +36,8 @@ Tìm ở đây trước khi viết mới. Thứ tự chọn: `@repo/ui`, compone
 | Hỏi xác nhận                | `useConfirm`                                                             | Nút Hủy, chờ xong mới đóng                                 |
 | Cảnh báo chưa lưu           | `CompLeaveGuard`                                                         | Cả khi đóng tab                                            |
 | Tải lỗi, không có trang     | `CompLoadError`, `CompNotFoundPage`                                      | Câu chữ hai ngôn ngữ                                       |
+| Lỗi cả trang, mất kết nối   | `CompAppError`                                                           | Dùng trong `ErrorBoundary` của `root.tsx`                  |
+| Trang vượt quá trang cuối   | `usePageInRange`                                                         | `CompTable` đã gọi sẵn; tự lùi về trang cuối               |
 | Đầu trang, khung nội dung   | `CompPageHeader`, `CompCard`                                             |                                                            |
 | Nhãn trạng thái, ảnh        | `CompStatus`, `CompImage`                                                | Ảnh "Chưa có ảnh" khi link trống hoặc hỏng                 |
 | Tổng quan                   | `CompTipBanner`, `CompCountCards`, `CompSalesPanel`, `CompOverviewStrip` |                                                            |
@@ -77,6 +79,7 @@ Màn hình → hook → `api-<feature>.ts` → `httpApi`. Không gọi `fetch` h
 - Mutation của một tính năng nằm trong `use-mutation-<feature>.ts`, trả về `mutationCreate`, `mutationUpdate`, `mutationDelete`. Hook nhận `form`, tự báo thành công và đưa lỗi vào đúng ô. Component chỉ lo đóng hộp thoại.
 - Trong `onSuccess`, `onError` gọi `message` thì phải có ngoặc nhọn. `message.success()` là promise chỉ xong khi thông báo biến mất; trả nó về thì mutation chờ thêm 3 giây.
 
+- Đọc trang, từ khóa, id từ thanh địa chỉ bằng `readPositive`, `readKeyword`, để giá trị API không nhận thì bị bỏ hoặc cắt bớt.
 - URL khai báo ở `config/api-endpoint.ts`, query key ở `config/query-setting.ts`.
 - Dữ liệu từ API nằm trong TanStack Query, không chép sang state khác. Zustand chỉ dùng cho state chung nhiều màn, ví dụ giỏ hàng tạm ở `apps/buyer/app/lib/store/cart-store.ts`.
 - Mutation xong thì invalidate danh sách liên quan, kể cả khi lỗi.
@@ -98,7 +101,8 @@ Phần chung nằm ở `createAuthSession` của `@repo/api`. Mỗi app tạo m�
 - **Chặn trang:** admin dùng `requireStaff` ở layout, và khai báo quyền của trang trong `config/page-access.ts`. Trang mới mà quên khai báo thì ai vào được admin cũng thấy.
 - **Ẩn nút, ẩn menu:** `useCan()('role.manage')`. Việc này chỉ để gọn giao diện; server luôn kiểm tra lại.
 - **Quay lại trang cũ sau khi đăng nhập:** dùng `loginPath` và `readReturnPath` của `@repo/shared`, đã chặn địa chỉ dẫn ra ngoài.
-- **Đăng xuất** phải gọi `queryClient.clear()`, để người dùng sau không thấy dữ liệu của người trước.
+- **Mỗi app một phiên:** `createAuthApi(url, 'admin')` gửi header `X-App`, nên mở hai app trên cùng trình duyệt không làm văng nhau.
+- **Đăng xuất** ở một tab thì các tab khác cũng thoát. `onSignedOut` xóa dữ liệu đã tải, để người dùng sau không thấy dữ liệu của người trước.
 - Quyền mới của backend thì thêm vào `types/type-role.ts` và nhóm `permission` trong `locales/`.
 
 ## Form và lỗi

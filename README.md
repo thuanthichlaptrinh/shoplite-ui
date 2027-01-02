@@ -24,7 +24,7 @@ pnpm dev:admin      # quản trị:   http://localhost:5274
 | Quản trị  | `hotro@shoplite.test`   | `SEED_SAMPLE_PASSWORD`                              | Menu và nút ít đi theo quyền  |
 | Người mua | `nguoimua@example.test` | `SEED_SAMPLE_PASSWORD`                              | Hoặc tự đăng ký               |
 
-Dev server chuyển tiếp `/api` sang `http://127.0.0.1:3000`. App người bán không cần backend.
+Mở được cả ba app ở `localhost` hoặc `shoplite.localhost`. Dev server chuyển tiếp `/api` sang `http://127.0.0.1:3000`. App người bán không cần backend.
 
 `pnpm verify` chạy format, lint, kiểu, test và build.
 
